@@ -253,6 +253,7 @@ import {
   Columns3,
   FolderOpen,
   Activity,
+  Radio,
   BarChart3,
   Workflow,
   Boxes,
@@ -292,6 +293,7 @@ function isUpdatePayload(x: unknown): x is UpdateStatusPayload {
 
 /** Primary navigation entries in sidebar order: route, icon, and translation key. */
 const NAV_KEYS = [
+  { to: "/workbench", icon: Radio, key: "nav:workbench" },
   { to: "/", icon: LayoutDashboard, key: "nav:dashboard" },
   { to: "/kanban", icon: Columns3, key: "nav:agentBoard" },
   { to: "/sessions", icon: FolderOpen, key: "nav:sessions" },

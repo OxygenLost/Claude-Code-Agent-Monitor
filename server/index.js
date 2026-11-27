@@ -68,7 +68,7 @@ const APP_VERSION = (() => {
 // explicit server route so Swagger and ReDoc always share the app identity.
 const DASHBOARD_FAVICON_PATH = path.join(__dirname, "..", "client", "public", "favicon.svg");
 
-function createApp() {
+function createApp({ workbenchOnly = false } = {}) {
   const app = express();
   const openApiSpec = createOpenApiSpec();
 
@@ -103,6 +103,10 @@ function createApp() {
   app.use("/api/webhooks", webhooksRouter);
   app.use("/api/remote-sources", remoteSourcesRouter);
   app.use("/api/metrics", metricsRouter);
+  const { getWorkbenchService } = require("./workbench");
+  const { createWorkbenchRouter } = require("./routes/workbench");
+  app.use("/api/workbench", createWorkbenchRouter(getWorkbenchService()));
+  if (workbenchOnly) app.get("/", (_req, res) => res.redirect("/workbench"));
   app.get("/favicon.svg", (_req, res) => {
     res.type("image/svg+xml").sendFile(DASHBOARD_FAVICON_PATH);
   });
@@ -163,7 +167,7 @@ function createApp() {
   return app;
 }
 
-function startServer(app, port) {
+function startServer(app, port, { registerServer = true } = {}) {
   const server = http.createServer(app);
   initWebSocket(server);
 
@@ -229,7 +233,7 @@ function startServer(app, port) {
       // Publish the live port so the Claude Code hook handler can find this
       // server even when it bound a non-default port (the desktop app falls
       // back off 4820 when that port is already taken).
-      writeServerInfo(port);
+      if (registerServer) writeServerInfo(port);
       const sharedDbPeers = peersSharingDataDir();
       if (sharedDbPeers.length > 0) {
         const peerPorts = sharedDbPeers.map((p) => p.port).join(", ");
@@ -448,6 +452,7 @@ async function repairCursorHistory() {
  * `require.main === module` block below never executes for it.
  */
 function startBackgroundServices() {
+  require("./workbench").getWorkbenchService().start();
   // Cursor completion hooks are merge-safe and preserve unrelated commands.
   // Repairing before the first sync keeps provisional /resume cards out of the
   // initial list and backfills historical token snapshots exactly once.
@@ -1544,6 +1549,7 @@ if (require.main === module) {
       process.exit(1);
     }
     shutdownInProgress = true;
+    void require("./workbench").getWorkbenchService().stop();
     console.log(`\n${signal} received — shutting down gracefully… (hit Ctrl+C again to force)`);
 
     // Drop realtime clients first — open WS sockets otherwise hold the HTTP

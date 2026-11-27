@@ -154,6 +154,12 @@ import { describe, expect, it } from "vitest";
 import { shouldShowOnboarding } from "../App";
 
 describe("shouldShowOnboarding", () => {
+  it("opens the external-source workbench without requiring native CLI hooks", () => {
+    expect(shouldShowOnboarding("/workbench")).toBe(false);
+    expect(shouldShowOnboarding("/workbench/thread")).toBe(false);
+    expect(shouldShowOnboarding("/workbench-other")).toBe(true);
+  });
+
   it("shows first-run setup on dashboard routes", () => {
     expect(shouldShowOnboarding("/")).toBe(true);
     expect(shouldShowOnboarding("/sessions/session-123")).toBe(true);

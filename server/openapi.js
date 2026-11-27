@@ -3795,7 +3795,7 @@ function createOpenApiSpec() {
       : {}),
   };
 
-  return mergeExtraSpec(spec, extraSpec);
+  return mergeExtraSpec(mergeExtraSpec(spec, extraSpec), require("./openapi-workbench"));
 }
 
 module.exports = { createOpenApiSpec };

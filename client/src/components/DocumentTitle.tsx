@@ -180,7 +180,9 @@ export function DocumentTitle() {
   const path = location.pathname;
   const sessionId = path.match(/^\/sessions\/([^/]+)/)?.[1];
 
-  if (sessionId) {
+  if (path.startsWith("/workbench")) {
+    title = t("workbench");
+  } else if (sessionId) {
     title = `${t("sessions")} · ${sessionId.slice(0, 8)}`;
   } else if (path.startsWith("/sessions")) {
     title = t("sessions");

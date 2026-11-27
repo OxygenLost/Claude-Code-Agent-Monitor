@@ -318,6 +318,11 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import workbench_en from "./locales/en/workbench.json";
+import workbench_zh from "./locales/zh/workbench.json";
+import workbench_vi from "./locales/vi/workbench.json";
+import workbench_ko from "./locales/ko/workbench.json";
+import workbench_es from "./locales/es/workbench.json";
 
 import common_en from "./locales/en/common.json";
 import common_zh from "./locales/zh/common.json";
@@ -403,6 +408,7 @@ i18n
   .init({
     resources: {
       en: {
+        workbench: workbench_en,
         common: common_en,
         nav: nav_en,
         dashboard: dashboard_en,
@@ -420,6 +426,7 @@ i18n
         splash: splash_en,
       },
       zh: {
+        workbench: workbench_zh,
         common: common_zh,
         nav: nav_zh,
         dashboard: dashboard_zh,
@@ -437,6 +444,7 @@ i18n
         splash: splash_zh,
       },
       vi: {
+        workbench: workbench_vi,
         common: common_vi,
         nav: nav_vi,
         dashboard: dashboard_vi,
@@ -454,6 +462,7 @@ i18n
         splash: splash_vi,
       },
       ko: {
+        workbench: workbench_ko,
         common: common_ko,
         nav: nav_ko,
         dashboard: dashboard_ko,
@@ -471,6 +480,7 @@ i18n
         splash: splash_ko,
       },
       es: {
+        workbench: workbench_es,
         common: common_es,
         nav: nav_es,
         dashboard: dashboard_es,
@@ -492,6 +502,7 @@ i18n
     nonExplicitSupportedLngs: true,
     fallbackLng: "en",
     ns: [
+      "workbench",
       "common",
       "nav",
       "dashboard",

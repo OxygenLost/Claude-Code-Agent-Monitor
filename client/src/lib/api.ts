@@ -815,6 +815,16 @@ import type {
 } from "./types";
 
 import { activeProvidersParam, activeSourcesParam } from "./dataScope";
+import type {
+  WorkbenchEvent,
+  WorkbenchEventPage,
+  WorkbenchIssue,
+  WorkbenchIssueDetail,
+  WorkbenchIssueInput,
+  WorkbenchIssuePatch,
+  WorkbenchOverview,
+  WorkbenchReview,
+} from "./workbench";
 
 /**
  * Root path every endpoint path is appended to. Kept relative (no host) so the same client bundle
@@ -942,6 +952,52 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
  * per-method docs below focus on the specific route, params, and response shape.
  */
 export const api = {
+  /** External-agent monitoring and persistent issues; independent of native provider filters. */
+  workbench: {
+    overview: (sourceId?: string) =>
+      request<WorkbenchOverview>(
+        `/workbench/overview${sourceId ? `?sourceId=${encodeURIComponent(sourceId)}` : ""}`
+      ),
+    threadEvents: (
+      threadId: string,
+      params: { sourceId: string; cursor?: string; limit?: number }
+    ) => {
+      const qs = new URLSearchParams({
+        sourceId: params.sourceId,
+        limit: String(params.limit ?? 50),
+      });
+      if (params.cursor) qs.set("cursor", params.cursor);
+      return request<WorkbenchEventPage>(
+        `/workbench/threads/${encodeURIComponent(threadId)}/events?${qs}`
+      );
+    },
+    event: (id: number) => request<WorkbenchEvent>(`/workbench/events/${id}`),
+    issues: (sourceId?: string) =>
+      request<{ items: WorkbenchIssue[] }>(
+        `/workbench/issues${sourceId ? `?sourceId=${encodeURIComponent(sourceId)}` : ""}`
+      ),
+    issue: (id: string) =>
+      request<WorkbenchIssueDetail>(`/workbench/issues/${encodeURIComponent(id)}`),
+    createIssue: (body: WorkbenchIssueInput) =>
+      request<WorkbenchIssueDetail>("/workbench/issues", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    updateIssue: (id: string, body: WorkbenchIssuePatch) =>
+      request<WorkbenchIssueDetail>(`/workbench/issues/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      }),
+    addEvidence: (id: string, body: { eventId: number; note?: string }) =>
+      request<WorkbenchIssueDetail>(`/workbench/issues/${encodeURIComponent(id)}/evidence`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    review: (body: { sourceId: string }) =>
+      request<WorkbenchReview>("/workbench/review", { method: "POST", body: JSON.stringify(body) }),
+    reviewStatus: (sourceId: string) =>
+      request<WorkbenchReview>(`/workbench/review?sourceId=${encodeURIComponent(sourceId)}`),
+  },
   // ───────────────────────── Updates / self-update API ─────────────────────────
   /** Self-update status: whether this install is a git clone and, if so,
    *  whether the tracked upstream/origin remote is ahead. Backs the "update

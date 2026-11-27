@@ -313,6 +313,7 @@ import {
   Play,
   PlugZap,
   RefreshCw,
+  Radio,
   Server,
   Settings as SettingsIcon,
   Slash,
@@ -548,12 +549,13 @@ export const PAGE_ACTION_COMMANDS: {
   },
 ];
 
-/** The nine sidebar destinations. */
+/** Sidebar destinations, including the external-agent workbench. */
 export const PAGE_COMMANDS: {
   to: string;
   icon: LucideIcon;
   navKey: string;
 }[] = [
+  { to: "/workbench", icon: Radio, navKey: "nav:workbench" },
   { to: "/", icon: LayoutDashboard, navKey: "nav:dashboard" },
   { to: "/kanban", icon: Columns3, navKey: "nav:agentBoard" },
   { to: "/sessions", icon: FolderOpen, navKey: "nav:sessions" },
