@@ -1570,6 +1570,27 @@ Spawned `claude` processes fire the dashboard's hooks like any other CLI session
 
 ---
 
+### OpenMaus Workbench
+
+The workbench uses `/api/workbench` and the normal dashboard authentication middleware. Its UI polls every five seconds; it does not introduce another WebSocket message type. Source collection is read-only. Issue writes affect only the dashboard database.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/workbench/overview?sourceId=...` | `source`, `sources`, `counts`, `bots`, `threads`, `issues`, `activity`, `review`, `updatedAt`; an unconfigured instance has `source: null`. |
+| GET | `/api/workbench/threads/:id/events?sourceId=...&limit=100&cursor=...` | `{items,nextCursor,hasMore}` in descending collection-ID order. `limit` is 1–500. The source distinguishes identical thread IDs from different installations. |
+| GET | `/api/workbench/events/:id` | One retained event, including source identity, time, input/output, raw record, `truncated`, `coverage`, project and environment. |
+| GET | `/api/workbench/issues?sourceId=...` | `{items,total}`; unresolved issues precede resolved issues. |
+| POST | `/api/workbench/issues` | Create an issue; returns its detail with HTTP 201. Required fields: `sourceId`, `title`. Optional fields: `project`, `environment`, `impact`, `hypotheses`, `nextAction`, `eventIds`. |
+| GET | `/api/workbench/issues/:id` | Issue fields, evidence snapshots and append-only change history. |
+| PATCH | `/api/workbench/issues/:id` | Edit supported issue fields. `version` enables optimistic concurrency. `status: "resolved"` requires `resolution` with a verification note. |
+| POST | `/api/workbench/issues/:id/evidence` | Attach `{eventId,note?}` from the same source/project/environment; returns issue detail with HTTP 201. |
+| GET | `/api/workbench/review?sourceId=...` | Configuration status, model name, review watermark, last attempt/result, rule hints and `pendingMore`. |
+| POST | `/api/workbench/review` | `{sourceId}` starts and awaits one bounded batch. Returns `completed`, `no_new_events`, `unconfigured`, `busy` or `failed`; a batch result does not imply full historical coverage. |
+
+Issue states are `open`, `investigating`, `validating`, `resolved`. Execution states are separate: `running`, `waiting`, `completed`, `error`, `idle`, `unknown`. The analyzer cannot resolve issues or modify execution state. Invalid evidence returns 400, missing records 404, and stale issue versions 409. Review failures are explicit result objects and do not advance the watermark. API errors retain the `{error:{code,message}}` shape.
+
+See [OpenMaus workbench](WORKBENCH.md) for the source, coverage and review contracts. The generated OpenAPI specification defines the same endpoints under the Workbench tag.
+
 ## WebSocket API
 
 ### Connection

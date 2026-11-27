@@ -87,6 +87,7 @@ CCAM combines native hooks with provider-aware transcript discovery. It stays lo
 
 - **One live fleet:** Claude Code, Cursor, and Codex sessions appear in the same Dashboard, Sessions, Activity Feed, and Kanban views.
 - **Complete conversations:** Rendered Markdown, highlighted code, tool calls, command output, queued prompts, attachments, and provider-native titles; Cursor adopts a generated title only when ingestion metadata proves the current fallback is CCAM-owned.
+- **OpenMaus Workbench:** Live agent activity, persistent issues and evidence-linked semantic reviews in one view; run independently with `npm run start:workbench`.
 - **Agent orchestration:** Parent-child trees, background agents, dynamic workflow runs, tool-flow graphs, concurrency, delegation, and compaction analysis.
 - **Cost and usage:** API-equivalent estimate details live behind the cost label's info icon; Cursor usage is counted once per generation against the concrete native model.
 - **Run and resume agents:** Launch Claude Code or Codex, stream output, send follow-ups, resume previous work, and reattach to background runs.
@@ -151,6 +152,7 @@ Keep these TSV files private because they contain session identifiers and owners
 | Option | Best for | Guide |
 | --- | --- | --- |
 | Source checkout | Development and local customization | [Full setup guide](./README-EN.md#quick-start) |
+| OpenMaus workbench | A separate Monitor + Supervisor alongside an existing OpenMaus backend | [Workbench guide](./docs/WORKBENCH.md) |
 | Desktop app | A persistent macOS or Windows app with tray controls | [Desktop guide](./DESKTOP.md) |
 | Docker or Podman | Isolated local or server deployments | [Deployment guide](./DEPLOYMENT.md) |
 | Kubernetes or Terraform | Production infrastructure | [Deployment reference](./docs/DEPLOYMENT.md) |
@@ -174,6 +176,7 @@ The `ccam` CLI and local MCP server expose sessions, agents, events, transcripts
 - **Documentation index:** [docs/README.md](./docs/README.md)
 - **Task-oriented handbook:** [GitHub Wiki](https://github.com/hoangsonww/Claude-Code-Agent-Monitor/wiki)
 - **Localized product tour:** [Static Wiki](https://hoangsonww.github.io/Claude-Code-Agent-Monitor/wiki/)
+- **OpenMaus Monitor + Supervisor:** [docs/WORKBENCH.md](./docs/WORKBENCH.md)
 - **Architecture:** [ARCHITECTURE.md](./ARCHITECTURE.md)
 - **CLI:** [docs/CLI.md](./docs/CLI.md)
 - **REST and OpenAPI:** [docs/API.md](./docs/API.md)

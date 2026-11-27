@@ -85,6 +85,7 @@ Un panel profesional para rastrear sesiones, herramientas, historial de conversa
 - [Visión general](#resumen-general)
 - [Internacionalización (i18n)](#internacionalización-i18n)
 - [Funciones](#características)
+- [OpenMaus Workbench](#openmaus-workbench)
 - [Inicio rápido](#inicio-rápido)
 - [Cómo funciona](#cómo-funciona)
 - [Configuración](#configuración)
@@ -312,6 +313,7 @@ El panel cubre todo el ciclo de vida de los agentes locales. Los contratos opera
 | --- | --- |
 | **Progreso de tareas** | Progreso por propietario a partir de las herramientas de tareas de Claude, el `TodoWrite` heredado y `update_plan` de Codex. Las tarjetas y filas muestran vistas previas compactas. Detalles de la sesión añade segmentos de estado, trabajo activo, propietarios y paginación de 10 filas. El trabajo principal nuevo elimina el estado incompleto obsoleto, mientras que se conserva el historial completado. |
 | **Panel** | Las pestañas persistentes **Monitor** y **Salud** combinan totales del conjunto, jerarquías activas, actividad reciente, estado ponderado de éxito, caché, errores y heap, almacenamiento, herramientas, modelos, eficacia de subagentes y métricas de compactación. Salud se actualiza cada 5 segundos desde `/api/settings/info` y `/api/workflows`. |
+| **OpenMaus Workbench** | Agentes y eventos de OpenMaus en vivo junto con problemas persistentes, pruebas de eventos exactos y revisiones semánticas incrementales opcionales en `/workbench`. |
 | **Tablero Kanban** | Las columnas de agentes cubren Trabajando, En espera, Completados y Error. Las columnas de sesiones añaden Activas y Abandonadas. Las tarjetas se paginan de 10 en 10, se suscriben solo a la vista WebSocket activa, conservan los títulos completos y explican motivos de espera como permisos, fin de turno, inactividad en el prompt o interrupción. |
 | **Sesiones** | Historial con búsqueda, filtros y paginación del servidor, cálculo del costo de la página visible y una fila temporal en memoria para el inicio de Codex. El selector de proveedor permite limitar a Claude Code, Cursor o Codex respetando el ámbito de producto elegido durante la incorporación o en Settings. La búsqueda cubre `id`, `name` y `cwd` con un debounce de 300 ms. Los nombres se obtienen del título explícito, el título de IA y, por último, el primer prompt relevante del usuario. El título nativo generado por Cursor solo sustituye el nombre provisional del primer prompt cuando los metadatos de ingestión demuestran que CCAM posee el nombre actual; los nombres manuales y los heredados de propiedad ambigua no cambian. |
 | **Detalles de la sesión** | Estadísticas en vivo, trabajo activo, uso de herramientas, subagentes, tokens, jerarquía, cronologías filtradas, agrupación por `tool_use_id` y renderizadores específicos por herramienta. La vista Conversación muestra turnos en cola, avisos del sistema, Markdown, código resaltado y herramientas con estilo. Los avisos de espera muestran el motivo y el tiempo transcurrido. |
@@ -361,6 +363,20 @@ El panel cubre todo el ciclo de vida de los agentes locales. Los contratos opera
 > **Alcance y homes de los proveedores:** Configuración mantiene coherente en toda la aplicación la elección Claude-compatible (Claude Code + Cursor), Codex o Ambos. Los homes de Claude Code y Codex se pueden editar sin reiniciar el panel. Cursor se detecta automáticamente desde `~/.cursor` o `DASHBOARD_CURSOR_HOME`.
 >
 > **Límites de seguridad local:** Ejecutar agente acepta cualquier directorio de trabajo absoluto existente y lo canoniza antes de usarlo, por lo que se mantienen los inicios desde el home y proyectos recientes. Los proveedores de webhooks alojados exigen HTTPS. Los destinos generic y n8n pueden usar HTTP para receptores locales o autoalojados, y la entrega nunca sigue redirecciones.
+
+---
+
+## OpenMaus Workbench
+
+Abre `/workbench` para ver agentes, turnos y eventos de herramientas de OpenMaus en vivo junto a una lista de problemas persistentes. La página se actualiza cada 5 segundos. Los problemas conservan la primera evidencia, hipótesis, siguiente acción e historial de revisiones entre sesiones, separados por origen, proyecto y entorno. Los proyectos desconocidos se aíslan por hilo.
+
+Define `OPENMAUS_URL`, compila el cliente y ejecuta `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. Esta entrada sirve la API HTTP y la interfaz sin iniciar importadores CLI nativos, instalar hooks, vigilar la configuración de proveedores ni escribir el registro de hooks. La entrada existente `npm start` también admite la configuración de OpenMaus. Sin `OPENMAUS_URL` no se inicia ninguna fuente de OpenMaus.
+
+Las vistas previas de eventos, la salida truncada y los huecos de recopilación se muestran como evidencia incompleta. `OPENMAUS_DATA_DIR`, opcional, aporta registros locales de eventos; `OPENMAUS_INCLUDE_NATIVE=1` importa además registros nativos. Una espera larga por sí sola no demuestra un bloqueo, y terminar una sesión no resuelve un problema.
+
+La revisión semántica requiere `WORKBENCH_ANALYSIS_BASE_URL` y `WORKBENCH_ANALYSIS_MODEL`; un endpoint local puede omitir la clave de API. Sin configuración, devuelve `unconfigured` y conserva los eventos pendientes. La revisión automática se ejecuta cada 5 minutos de forma predeterminada. Cada revisión procesa hasta 100 eventos nuevos de 4 ámbitos, con hasta 48,000 caracteres de datos de revisión por solicitud al modelo. `pendingMore` indica trabajo pendiente. Sin eventos nuevos no se llama al modelo; los fallos conservan el punto de control. El modelo propone problemas vinculados a evidencia y siguientes pasos. Solo una persona puede resolver un problema, con una nota de verificación.
+
+[docs/WORKBENCH.md](./docs/WORKBENCH.md)
 
 ---
 
@@ -530,6 +546,9 @@ sequenceDiagram
 4. **WebSocket** publica el cambio confirmado.
 5. **La interfaz** actualiza las vistas afectadas sin polling.
 
+OpenMaus usa una ruta separada: los eventos WebSocket y los registros locales opcionales alimentan el almacén del workbench; la interfaz `/workbench` consulta cada 5 segundos. Las revisiones incrementales vinculan ID de eventos exactos a problemas persistentes sin cambiar el estado del ejecutor.
+
+
 ### Máquina de Estado del Agente
 
 Estados persistentes: `working | waiting | completed | error`. La columna
@@ -650,6 +669,18 @@ flowchart LR
 | `DASHBOARD_ENV_PATH` | repo `.env` | Archivo dotenv escribible usado para guardar sobreescrituras de homes de proveedores. Los contenedores usan `/app/config/.env` de forma predeterminada. |
 | `CCAM_DASHBOARD_URL` | localhost discovery | Destino remoto de hooks. Las URL que no usan loopback requieren HTTPS y un token de hooks. |
 | `CCAM_HOOK_TOKEN` / `CCAM_HOOK_TOKEN_FILE` | unset | Credencial del cliente de hooks enviada como `x-ccam-hook-token`. |
+| `DASHBOARD_DATA_DIR` | `(auto)` | Directorio de la base de datos local; elige una ruta separada para un workbench independiente. |
+| `OPENMAUS_URL` | `(unset)` | URL del backend de OpenMaus; sin definir, esta fuente queda desactivada. |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | Identificador estable de la fuente OpenMaus. |
+| `OPENMAUS_TOKEN` | `(empty)` | Token de autenticación de OpenMaus opcional. |
+| `OPENMAUS_DATA_DIR` | `(empty)` | Directorio local de datos de OpenMaus opcional para los registros de eventos. |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | Usa 1 para incluir registros nativos del directorio de datos local. |
+| `OPENMAUS_ENVIRONMENT` | `(empty)` | Etiqueta del ámbito de entorno, como simulation o robot. |
+| `WORKBENCH_ANALYSIS_BASE_URL` | `(unset)` | Endpoint de modelo compatible con OpenAI; necesario para la revisión semántica. |
+| `WORKBENCH_ANALYSIS_MODEL` | `(unset)` | Identificador del modelo; se necesita junto con el endpoint. |
+| `WORKBENCH_ANALYSIS_API_KEY` | `(empty)` | Clave de API del modelo opcional; puede omitirse en endpoints locales. |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | Tiempo límite de cada solicitud al modelo, en milisegundos. |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | Intervalo de revisión automática en milisegundos; 0 la desactiva, mínimo habilitado 10000. |
 
 > [!IMPORTANT]
 > El servidor solo escucha en loopback de forma predeterminada. El acceso desde LAN requiere `DASHBOARD_HOST`, `DASHBOARD_TOKEN` y valores coincidentes de `DASHBOARD_ALLOWED_HOSTS`. Consulta [`.env.example`](./.env.example) y [la política de seguridad](./.github/SECURITY.md).
@@ -737,6 +768,7 @@ Si `ccam` no está en `PATH`, ejecuta `npm link` una vez desde la raíz del repo
 | `npm run dev:client` | Iniciar solo el servidor de desarrollo Vite                             |
 | `npm run build`         | Construir el cliente React en `client/dist/`                   |
 | `npm start`             | Iniciar el servidor de producción (sirve al cliente construido)              |
+| `npm run start:workbench` | Iniciar el workbench independiente de OpenMaus sin importadores nativos, instalación de hooks, vigilancia de configuración ni escritura del registro de hooks |
 | `npm test`              | Ejecuta la suite completa (servidor `node --test` + cliente Vitest)  |
 | `npm run test:server` | Ejecutar pruebas de backend (`node --test server/__tests__/`) |
 | `npm run test:client` | Ejecuta las pruebas de Vitest de la interfaz de usuario, incluidas **capturas de pantalla de renderizado para cada pantalla** (`client/src/pages/__tests__/screens.snapshot.test.tsx`); regenera las líneas de base después de cambios intencionados en la interfaz de usuario con `cd client && npx vitest run -u` |

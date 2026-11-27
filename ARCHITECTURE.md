@@ -925,6 +925,39 @@ See [docs/I18N.md](docs/I18N.md) for resource strategy, key naming conventions, 
 
 ---
 
+## External-agent workbench
+
+The `/workbench` page combines read-only OpenMaus observations with a persistent issue lifecycle. It polls `/api/workbench` every five seconds. Source execution states and issue states are separate: an observed turn ending does not close an issue.
+
+| Module | Responsibility |
+| --- | --- |
+| `server/workbench/openmaus-client.js` | GET/SSE transport, resume cursor parsing and explicit runtime/message/native projections. |
+| `server/workbench/observer.js` | Bot/task snapshots, incremental history, SSE reconnect and optional read-only retained-log ingestion. |
+| `server/workbench/event-store.js` | Sources, bots, threads, immutable event identities, coverage gaps and durable synchronization checkpoints. |
+| `server/workbench/issue-store.js` | Scoped issues, validated evidence snapshots, edit history, optimistic versions and persistent review leases/watermarks. |
+| `server/workbench/analysis.js` | Bounded inputs, OpenAI-compatible analysis and rejection of invented or mismatched references. |
+| `server/workbench/supervisor.js` | Incremental scoped reviews; transactionally commit proposals and watermark after validation. |
+| `server/workbench/index.js` | Configuration, service lifecycle, overview aggregation and scheduled reviews. |
+| `server/routes/workbench.js` | Authenticated monitor, issue and review HTTP endpoints. |
+| `server/workbench-server.js` | Dedicated deployment entry without native hook installation/registration or native importer startup. |
+
+```mermaid
+flowchart TD
+  S["OpenMaus snapshots and SSE"] --> O["Read-only observer"]
+  L["Retained event and native logs"] --> O
+  O --> E["Evidence store and checkpoints"]
+  E --> M["Live monitor"]
+  E --> R["Bounded semantic review"]
+  I["Persistent issues"] --> R
+  R --> V["Validate scope and event references"]
+  V --> I
+  H["Human verification"] --> I
+```
+
+`OPENMAUS_URL` enables the source; `OPENMAUS_SOURCE_ID`, `OPENMAUS_TOKEN`, `OPENMAUS_DATA_DIR`, `OPENMAUS_INCLUDE_NATIVE` and `OPENMAUS_ENVIRONMENT` configure identity, authentication, retained records and scope. `WORKBENCH_ANALYSIS_BASE_URL`, `WORKBENCH_ANALYSIS_MODEL`, `WORKBENCH_ANALYSIS_API_KEY` and `WORKBENCH_ANALYSIS_TIMEOUT_MS` configure analysis. `WORKBENCH_REVIEW_INTERVAL_MS` controls scheduling. Missing model configuration remains visible and does not advance review progress. Native runtime truth is never inferred from a model response.
+
+The `wb_sources`, `wb_bots`, `wb_threads`, `wb_events`, `wb_checkpoints`, `wb_issues`, `wb_evidence` and `wb_reviews` tables coexist with existing CCAM tables. Historical replay does not overwrite live state. Event truncation and stream gaps remain visible; the analyzer cannot claim unavailable records were inspected. [Workbench operation](docs/WORKBENCH.md), [schema](docs/DATABASE.md#workbench-tables) and [API contract](docs/API.md#openmaus-workbench) document the boundaries.
+
 ## Database Design
 
 ### Entity Relationship Diagram

@@ -594,6 +594,25 @@ Managed through the `/api/remote-sources/*` routes. One source may expose Claude
 
 ---
 
+### Workbench tables
+
+Workbench tables share the selected SQLite connection and use the `wb_` prefix. `createEventStore` and `createIssueStore` create them idempotently. They do not reuse native session/task rows, whose lifecycle ends with individual agent turns.
+
+| Table | Identity and retained fields |
+| --- | --- |
+| `wb_sources` | Source `id`; URL, health, SSE cursor, coverage, last observation/error and JSON metadata. Credentials are supplied at runtime and are not source columns. |
+| `wb_bots` | Unique `(source_id,bot_id)`; name, provider, observed status, state ordering and metadata. |
+| `wb_threads` | Unique `(source_id,thread_id)`; bot, title, provider, live status/origin/order, current tool, latest event and metadata. |
+| `wb_events` | Integer `id` plus unique `(source_id,event_id)`; bot/thread/turn/item identities, provider, event time/type, summary, input/output, success, truncation/coverage, project/environment, raw record and collection time. |
+| `wb_checkpoints` | Primary key `(source_id,key)`; durable JSON message/file synchronization checkpoints and update time. |
+| `wb_issues` | Stable issue `id`, source/project/environment scope, title key, state, impact, hypotheses, next action, first seen/last evidence/last review times, resolution, optimistic `version` and append-only JSON history. |
+| `wb_evidence` | Unique `(issue_id,event_id)`; evidence note/origin/time and event snapshot. Every reference is validated through the event store before insertion. |
+| `wb_reviews` | One row per source; committed event watermark, attempt/result times, summary/error/signals, affected issue IDs, expiring review lease and pending-history flag. |
+
+Source event IDs deduplicate replay. Historical events can add evidence without replacing live thread state. Issue evidence must match the issue's source, project and environment. The issue lifecycle is `open → investigating → validating → resolved`, with manual transitions/reopening also supported; resolution requires a verification note. Models can propose the first three states only.
+
+Review proposals and watermark advancement share a transaction. Unknown event references, scope mismatches, model failures and concurrent human edits leave the batch uncommitted. A persisted lease prevents overlapping review owners; expired interrupted work is retried without pretending it completed. Back up these tables with the same database/WAL precautions as other dashboard tables.
+
 ## Indexes
 
 ### sessions Indexes

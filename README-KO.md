@@ -84,6 +84,7 @@ Claude Code, Cursor, Codex 에이전트 세션, 도구 사용, 대화 기록, �
 - [개요](#개요)
 - [국제화 (i18n)](#국제화-i18n)
 - [기능](#기능)
+- [OpenMaus Workbench](#openmaus-workbench)
 - [빠른 시작](#빠른-시작)
 - [동작 방식](#동작-방식)
 - [설정](#설정)
@@ -312,6 +313,7 @@ flowchart LR
 | --- | --- |
 | **작업 진행률** | Claude 작업 도구, 레거시 `TodoWrite`, Codex `update_plan`에서 소유자를 인식하는 진행률을 생성합니다. 카드와 행에는 간단한 미리보기가 표시되고, Session Detail에는 상태 구간, 활성 작업, 소유자, 10개 행 단위 페이지가 추가됩니다. 새 최상위 작업은 이전의 미완료 상태를 지우고, 완료 기록은 유지합니다. |
 | **Dashboard** | 저장되는 **Monitor**와 **Health** 탭이 전체 합계, 활성 계층, 최근 활동, 가중 성공률/캐시/오류/힙 상태, 스토리지, 도구, 모델, Subagent 효과, 컴팩션 지표를 결합합니다. Health는 `/api/settings/info`와 `/api/workflows`에서 5초마다 새로 고칩니다. |
+| **OpenMaus Workbench** | `/workbench`에서 실시간 OpenMaus Agent와 이벤트, 세션 간 유지되는 문제, 정확한 이벤트 근거, 선택적 증분 의미 검토를 함께 확인합니다. |
 | **Kanban Board** | Agent 열은 Working, Waiting, Completed, Error를, 세션 열은 Active와 Abandoned를 추가로 다룹니다. 카드는 10개씩 표시하고 활성 WebSocket 보기만 구독하며, 전체 제목을 보존하고 권한 입력, 턴 완료, 프롬프트 대기, 중단 같은 대기 사유를 설명합니다. |
 | **Sessions** | 보이는 페이지만 비용을 계산하는 검색, 필터, 서버 페이지네이션 히스토리와 메모리 내 임시 Codex 시작 행을 제공합니다. Provider 선택기는 온보딩 또는 Settings에서 선택한 제품 범위를 유지하면서 Claude Code, Cursor, Codex로 좁힐 수 있습니다. 검색은 300 ms 디바운스로 `id`, `name`, `cwd`를 대상으로 합니다. 이름은 명시적 제목, AI 제목, 첫 의미 있는 사용자 프롬프트 순으로 결정됩니다. Cursor의 네이티브 생성 제목은 수집 메타데이터가 현재 이름을 CCAM이 소유함을 입증할 때만 임시 첫 프롬프트 대체 이름을 갱신하며, 수동 이름과 소유권이 불분명한 레거시 이름은 그대로 유지됩니다. |
 | **Session Detail** | 실시간 통계, 활성 작업, 도구 사용량, Subagent, 토큰, 계층, 필터링된 이벤트 타임라인, `tool_use_id` 그룹화, 도구별 렌더러를 제공합니다. Conversation 보기는 대기 중인 턴, 시스템 알림, Markdown, 구문 강조 코드, 스타일이 적용된 도구를 렌더링하고, 대기 배너에는 사유와 경과 시간을 표시합니다. |
@@ -361,6 +363,20 @@ flowchart LR
 > **Provider 범위와 home:** Settings는 Claude 호환(Claude Code + Cursor) / Codex / Both 선택을 앱 전체에서 일관되게 유지합니다. Claude Code와 Codex home은 대시보드를 재시작하지 않고 편집할 수 있으며, Cursor는 `~/.cursor` 또는 `DASHBOARD_CURSOR_HOME`에서 자동으로 검색됩니다.
 >
 > **로컬 안전 경계:** Run Agent는 존재하는 모든 절대 작업 디렉터리를 허용하고 사용 전에 경로를 canonicalize하므로 home과 최근 프로젝트 실행을 계속 지원합니다. Hosted webhook provider는 HTTPS가 필요합니다. Generic과 n8n target은 로컬 또는 self-hosted receiver에 HTTP를 사용할 수 있으며, 전달은 redirect를 따르지 않습니다.
+
+---
+
+## OpenMaus Workbench
+
+`/workbench`에서 실시간 OpenMaus Agent, 턴, 도구 이벤트와 지속적인 문제 목록을 함께 확인합니다. 페이지는 5초마다 새로 고칩니다. 문제는 출처, 프로젝트, 환경별로 분리되며 세션이 바뀌어도 첫 근거, 가설, 다음 행동, 검토 기록을 유지합니다. 프로젝트를 알 수 없으면 스레드별로 분리합니다.
+
+`OPENMAUS_URL`을 설정하고 클라이언트를 빌드한 다음 `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`를 실행합니다. 이 진입점은 HTTP API와 UI를 제공하며 원시 CLI 가져오기, Hook 설치, Provider 설정 감시, Hook 레지스트리 기록은 시작하지 않습니다. 기존 `npm start` 진입점도 OpenMaus 설정을 지원합니다. `OPENMAUS_URL`이 없으면 OpenMaus 소스를 시작하지 않습니다.
+
+이벤트 미리보기, 잘린 출력, 수집 공백은 불완전한 근거로 표시합니다. 선택적 `OPENMAUS_DATA_DIR`은 로컬 이벤트 로그를 제공하며 `OPENMAUS_INCLUDE_NATIVE=1`은 원시 기록도 가져옵니다. 오래 기다렸다는 사실만으로 장애를 판정하지 않으며 세션이 끝나도 문제를 해결 처리하지 않습니다.
+
+의미 검토에는 `WORKBENCH_ANALYSIS_BASE_URL`과 `WORKBENCH_ANALYSIS_MODEL`이 필요합니다. 로컬 엔드포인트는 API Key를 생략할 수 있습니다. 설정이 없으면 `unconfigured`를 반환하고 이벤트를 대기 상태로 유지합니다. 자동 검토는 기본 5분 간격입니다. 검토 한 번에 최대 100개의 새 이벤트와 4개 범위를 처리하며 모델 요청당 검토 데이터는 최대 48,000자입니다. `pendingMore`는 남은 적체를 뜻합니다. 새 이벤트가 없으면 모델을 호출하지 않고 실패하면 체크포인트를 유지합니다. 모델은 근거가 연결된 문제와 다음 행동을 제안합니다. 검증 설명을 작성한 사용자만 문제를 해결 처리할 수 있습니다.
+
+[docs/WORKBENCH.md](./docs/WORKBENCH.md)
 
 ---
 
@@ -533,6 +549,9 @@ sequenceDiagram
 4. **WebSocket**이 commit된 변경을 게시합니다.
 5. **UI**가 polling 없이 영향을 받는 보기를 새로 고칩니다.
 
+OpenMaus는 별도 경로를 사용합니다. WebSocket 이벤트와 선택적 로컬 로그가 Workbench 이벤트 저장소에 들어오며 `/workbench` UI는 5초마다 폴링합니다. 증분 검토는 실행기 상태를 바꾸지 않고 정확한 이벤트 ID를 지속적인 문제에 연결합니다.
+
+
 ### 에이전트 상태 머신
 
 영속화되는 상태: `working | waiting | completed | error`.
@@ -653,6 +672,18 @@ flowchart LR
 | `DASHBOARD_ENV_PATH` | 저장소 `.env` | Provider-home override를 저장하는 writable dotenv file입니다. Container 기본값은 `/app/config/.env`입니다. |
 | `CCAM_DASHBOARD_URL` | localhost 검색 | Remote Hook 목적지입니다. Non-loopback URL에는 HTTPS와 Hook token이 필요합니다. |
 | `CCAM_HOOK_TOKEN` / `CCAM_HOOK_TOKEN_FILE` | 미설정 | `x-ccam-hook-token`으로 전송되는 Hook-client credential입니다. |
+| `DASHBOARD_DATA_DIR` | `(auto)` | 로컬 데이터베이스 디렉터리입니다. 독립 Workbench에는 별도 경로를 사용합니다. |
+| `OPENMAUS_URL` | `(unset)` | OpenMaus 백엔드 URL입니다. 없으면 이 소스를 비활성화합니다. |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | OpenMaus 소스의 고정 식별자입니다. |
+| `OPENMAUS_TOKEN` | `(empty)` | 선택적 OpenMaus 인증 토큰입니다. |
+| `OPENMAUS_DATA_DIR` | `(empty)` | 이벤트 로그를 읽을 선택적 로컬 OpenMaus 데이터 디렉터리입니다. |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | 1로 설정하면 로컬 데이터 디렉터리의 원시 기록도 읽습니다. |
+| `OPENMAUS_ENVIRONMENT` | `(empty)` | simulation 또는 robot 같은 환경 범위 이름입니다. |
+| `WORKBENCH_ANALYSIS_BASE_URL` | `(unset)` | 의미 검토에 필요한 OpenAI 호환 모델 엔드포인트입니다. |
+| `WORKBENCH_ANALYSIS_MODEL` | `(unset)` | 엔드포인트와 함께 설정해야 하는 모델 식별자입니다. |
+| `WORKBENCH_ANALYSIS_API_KEY` | `(empty)` | 선택적 모델 API Key입니다. 로컬 엔드포인트는 생략할 수 있습니다. |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | 모델 요청 제한 시간이며 단위는 밀리초입니다. |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | 자동 검토 간격이며 단위는 밀리초입니다. 0은 비활성화, 활성화 최솟값은 10000입니다. |
 
 > [!IMPORTANT]
 > 서버는 기본적으로 loopback에만 연결됩니다. LAN 접근에는 `DASHBOARD_HOST`, `DASHBOARD_TOKEN`, 일치하는 `DASHBOARD_ALLOWED_HOSTS` 값이 필요합니다. [`.env.example`](./.env.example)과 [보안 정책](./.github/SECURITY.md)을 참조하세요.
@@ -742,6 +773,7 @@ ccam help [command…] | commands [--json] | completion bash|zsh|fish | version
 | `npm run dev:client`    | Vite 개발 서버만 시작합니다                            |
 | `npm run build`         | React 클라이언트를 `client/dist/`로 빌드합니다                   |
 | `npm start`             | 프로덕션 서버를 시작합니다 (빌드된 클라이언트 제공)              |
+| `npm run start:workbench` | 원시 가져오기, Hook 설치, 설정 감시, Hook 레지스트리 기록 없이 독립 OpenMaus Workbench 시작 |
 | `npm test`              | 전체 테스트 스위트를 실행합니다 (서버 `node --test` + 클라이언트 Vitest)  |
 | `npm run test:server`   | 백엔드 테스트를 실행합니다 (`node --test server/__tests__/`)        |
 | `npm run test:client`   | 프론트엔드 Vitest 테스트를 실행합니다. **모든 화면에 대한 렌더 스냅샷**(`client/src/pages/__tests__/screens.snapshot.test.tsx`)이 포함되며, 의도된 UI 변경 후에는 `cd client && npx vitest run -u`로 기준선을 재생성합니다 |

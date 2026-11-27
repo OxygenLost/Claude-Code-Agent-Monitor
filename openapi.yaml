@@ -61,6 +61,8 @@ tags:
     description: Spawn and supervise Claude Code or interactive Codex runs from the dashboard, stream output over WebSocket, and manage run history
   - name: Push
     description: Web Push notification subscriptions and broadcast (VAPID); also fires native Electron notifications when hosted in the desktop app
+  - name: Workbench
+    description: Read-only external-agent observations and an independent, evidence-backed issue lifecycle.
 components:
   parameters:
     SessionIdPath:
@@ -5123,6 +5125,211 @@ components:
           description: Events attributed to this run's inner agents, ordered by created_at then id. Capped at 5000 rows.
           items:
             $ref: '#/components/schemas/DashboardEvent'
+    WorkbenchEvent:
+      type: object
+      required:
+        - id
+        - sourceId
+        - eventId
+        - type
+        - at
+        - coverage
+        - truncated
+      properties:
+        id:
+          type: integer
+        sourceId:
+          type: string
+        eventId:
+          type: string
+        botId:
+          type: string
+          nullable: true
+        threadId:
+          type: string
+          nullable: true
+        turnId:
+          type: string
+          nullable: true
+        itemId:
+          type: string
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+        type:
+          type: string
+        at:
+          type: string
+          format: date-time
+        summary:
+          type: string
+        input:
+          nullable: true
+        output:
+          nullable: true
+        raw:
+          nullable: true
+        ok:
+          type: boolean
+          nullable: true
+        truncated:
+          type: boolean
+        coverage:
+          type: string
+        project:
+          type: string
+          nullable: true
+        environment:
+          type: string
+          nullable: true
+    WorkbenchIssue:
+      type: object
+      properties:
+        sourceId:
+          type: string
+        project:
+          type: string
+        environment:
+          type: string
+        title:
+          type: string
+          maxLength: 240
+        impact:
+          type: string
+        hypotheses:
+          type: array
+          items:
+            type: string
+        nextAction:
+          type: string
+        eventIds:
+          type: array
+          items:
+            type: integer
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - investigating
+            - validating
+            - resolved
+        firstSeen:
+          type: string
+        lastEvidenceAt:
+          type: string
+          nullable: true
+        lastReviewedAt:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+        resolvedAt:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+          nullable: true
+        version:
+          type: integer
+        evidenceCount:
+          type: integer
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              eventId:
+                type: integer
+              note:
+                type: string
+              origin:
+                type: string
+              event:
+                $ref: '#/components/schemas/WorkbenchEvent'
+        history:
+          type: array
+          items:
+            type: object
+    WorkbenchIssueInput:
+      type: object
+      required:
+        - sourceId
+        - title
+      properties:
+        sourceId:
+          type: string
+        project:
+          type: string
+        environment:
+          type: string
+        title:
+          type: string
+          maxLength: 240
+        impact:
+          type: string
+        hypotheses:
+          type: array
+          items:
+            type: string
+        nextAction:
+          type: string
+        eventIds:
+          type: array
+          items:
+            type: integer
+    WorkbenchReview:
+      type: object
+      properties:
+        sourceId:
+          type: string
+        configured:
+          type: boolean
+        model:
+          type: string
+          nullable: true
+        missingConfig:
+          type: array
+          items:
+            type: string
+        running:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - idle
+            - busy
+            - running
+            - completed
+            - no_new_events
+            - unconfigured
+            - failed
+            - interrupted
+        watermark:
+          type: integer
+        lastReviewedAt:
+          type: string
+          nullable: true
+        lastAttemptAt:
+          type: string
+          nullable: true
+        summary:
+          type: string
+        pendingMore:
+          type: boolean
+        ruleSignals:
+          type: array
+          items:
+            type: object
+        updatedIssueIds:
+          type: array
+          items:
+            type: string
+        error:
+          type: object
+          nullable: true
 paths:
   /api/health:
     get:
@@ -11656,4 +11863,380 @@ paths:
           description: Missing file, invalid JSON, or unrecognized export format
         '413':
           description: The export bundle exceeds the 25 MiB restore limit
+  /api/workbench/overview:
+    get:
+      tags:
+        - Workbench
+      summary: Source health, bots, threads, open issues and recent events
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: sourceId
+          in: query
+          schema:
+            type: string
+          description: Configured source ID; the first source is used when omitted.
+  /api/workbench/threads/{id}/events:
+    get:
+      tags:
+        - Workbench
+      summary: Page retained thread events in descending collection order
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkbenchEvent'
+                  nextCursor:
+                    type: string
+                    nullable: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sourceId
+          in: query
+          schema:
+            type: string
+          description: Configured source ID; the first source is used when omitted.
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+            minimum: 1
+            maximum: 500
+        - name: cursor
+          in: query
+          schema:
+            type: string
+  /api/workbench/events/{id}:
+    get:
+      tags:
+        - Workbench
+      summary: Retrieve an immutable evidence event by its local integer ID
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchEvent'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+  /api/workbench/issues:
+    get:
+      tags:
+        - Workbench
+      summary: List persistent issues for a source
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkbenchIssue'
+                  total:
+                    type: integer
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: sourceId
+          in: query
+          schema:
+            type: string
+          description: Configured source ID; the first source is used when omitted.
+    post:
+      tags:
+        - Workbench
+      summary: Create a scoped issue with optional event references
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchIssue'
+        '400':
+          description: Invalid fields or evidence scope
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkbenchIssueInput'
+  /api/workbench/issues/{id}:
+    get:
+      tags:
+        - Workbench
+      summary: Read an issue with evidence snapshots and change history
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchIssue'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+    patch:
+      tags:
+        - Workbench
+      summary: Update an issue; resolution requires a verification note
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchIssue'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sourceId:
+                  type: string
+                project:
+                  type: string
+                environment:
+                  type: string
+                title:
+                  type: string
+                  maxLength: 240
+                impact:
+                  type: string
+                hypotheses:
+                  type: array
+                  items:
+                    type: string
+                nextAction:
+                  type: string
+                eventIds:
+                  type: array
+                  items:
+                    type: integer
+                status:
+                  type: string
+                  enum:
+                    - open
+                    - investigating
+                    - validating
+                    - resolved
+                resolution:
+                  type: string
+                note:
+                  type: string
+                version:
+                  type: integer
+                  description: Expected current version; conflicts return 409.
+  /api/workbench/issues/{id}/evidence:
+    post:
+      tags:
+        - Workbench
+      summary: Link a real event from the same source, project and environment
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchIssue'
+        '400':
+          description: Invalid event reference
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - eventId
+              properties:
+                eventId:
+                  type: integer
+                note:
+                  type: string
+  /api/workbench/review:
+    get:
+      tags:
+        - Workbench
+      summary: Inspect review configuration, progress and last result
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchReview'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: sourceId
+          in: query
+          schema:
+            type: string
+          description: Configured source ID; the first source is used when omitted.
+    post:
+      tags:
+        - Workbench
+      summary: Review one bounded incremental batch; never control or resolve a bot
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbenchReview'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Record not found
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - sourceId
+              properties:
+                sourceId:
+                  type: string
 x-issues-url: https://github.com/hoangsonww/Claude-Code-Agent-Monitor/issues

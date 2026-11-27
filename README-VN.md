@@ -85,6 +85,7 @@ Tài liệu đã bản địa hóa: [`README-EN.md`](./README-EN.md) · [`README
 - [Tổng quan](#tổng-quan)
 - [Quốc tế hóa (i18n)](#quốc-tế-hóa-i18n)
 - [Tính năng](#tính-năng)
+- [OpenMaus Workbench](#openmaus-workbench)
 - [Bắt đầu nhanh](#bắt-đầu-nhanh)
 - [Nó hoạt động như thế nào](#nó-hoạt-động-như-thế-nào)
 - [Cấu hình](#cấu-hình)
@@ -145,7 +146,7 @@ flowchart LR
     E --> F["Localized UI + accessibility labels"]
 ```
 
-Để biết kiến ​​trúc đầy đủ và hướng dẫn vận hành, hãy xem [tài liệu/I18N.md](./docs/I18N.md).
+Để biết kiến trúc đầy đủ và hướng dẫn vận hành, hãy xem [tài liệu/I18N.md](./docs/I18N.md).
 
 ### Giao diện người dùng
 
@@ -313,6 +314,7 @@ Dashboard bao quát toàn bộ vòng đời Agent cục bộ. Các hợp đồng
 | --- | --- |
 | **Tiến độ công việc** | Tiến độ theo chủ sở hữu từ công cụ tác vụ Claude, `TodoWrite` cũ và `update_plan` của Codex. Bản xem trước gọn xuất hiện trên thẻ và hàng; Chi tiết phiên bổ sung các đoạn trạng thái, công việc hiện tại, chủ sở hữu và phân trang 10 hàng. Công việc cấp cao nhất mới xóa trạng thái chưa hoàn tất cũ, còn lịch sử đã hoàn tất được giữ lại. |
 | **Dashboard** | Hai tab **Monitor** và **Health** được lưu bền vững, kết hợp tổng số Agent, hệ thống phân cấp đang hoạt động, hoạt động gần đây, sức khỏe có trọng số theo thành công/cache/lỗi/heap, lưu trữ, công cụ, model, hiệu quả Subagent và chỉ số compaction. Health làm mới mỗi 5 giây từ `/api/settings/info` và `/api/workflows`. |
+| **OpenMaus Workbench** | Xem Agent và sự kiện OpenMaus trực tiếp cùng vấn đề lưu bền qua các phiên, bằng chứng sự kiện chính xác và đánh giá ngữ nghĩa tăng dần tùy chọn tại `/workbench`. |
 | **Bảng Kanban** | Các cột Agent gồm Đang làm việc, Đang chờ, Hoàn tất và Lỗi; các cột phiên bổ sung Đang hoạt động và Bị bỏ dở. Thẻ phân trang 10 mục mỗi lần, chỉ đăng ký chế độ xem WebSocket đang hoạt động, giữ nguyên tiêu đề đầy đủ và giải thích lý do chờ như yêu cầu quyền, kết thúc lượt, đang ở dấu nhắc hoặc bị gián đoạn. |
 | **Phiên** | Lịch sử có thể tìm kiếm, lọc và phân trang phía máy chủ, với chi phí chỉ tính trên trang đang hiển thị và một hàng khởi động Codex tạm thời trong bộ nhớ. Bộ chọn nhà cung cấp lọc theo Claude Code, Cursor hoặc Codex nhưng vẫn tuân theo phạm vi sản phẩm đã chọn trong phần hướng dẫn ban đầu hoặc Settings. Tìm kiếm bao quát `id`, `name` và `cwd` với debounce 300 ms. Tên được lấy lần lượt từ tiêu đề rõ ràng, tiêu đề AI rồi lời nhắc người dùng có ý nghĩa đầu tiên. Tiêu đề gốc do Cursor tạo chỉ thay thế tên tạm lấy từ prompt đầu tiên khi metadata nhập liệu chứng minh CCAM sở hữu tên hiện tại; tên thủ công và tên cũ không rõ quyền sở hữu được giữ nguyên. |
 | **Chi tiết phiên** | Thống kê trực tiếp, công việc hiện tại, mức dùng công cụ, Subagent, token, hệ thống phân cấp, dòng thời gian sự kiện có bộ lọc, nhóm theo `tool_use_id` và trình kết xuất riêng cho từng công cụ. Chế độ Hội thoại kết xuất lượt chờ, thông báo hệ thống, Markdown, mã được tô sáng và công cụ có kiểu riêng; banner chờ hiển thị lý do và thời gian đã trôi qua. |
@@ -362,6 +364,20 @@ Dashboard bao quát toàn bộ vòng đời Agent cục bộ. Các hợp đồng
 > **Phạm vi nhà cung cấp và thư mục:** Cài đặt giữ lựa chọn tương thích Claude (Claude Code + Cursor) / Codex / Cả hai nhất quán trên toàn ứng dụng. Có thể chỉnh sửa thư mục Claude Code và Codex mà không cần khởi động lại dashboard; Cursor được tự động phát hiện từ `~/.cursor` hoặc `DASHBOARD_CURSOR_HOME`.
 >
 > **Ranh giới an toàn cục bộ:** Chạy Agent chấp nhận mọi thư mục làm việc tuyệt đối đang tồn tại và chuẩn hóa trước khi dùng, nên vẫn hỗ trợ khởi chạy từ thư mục nhà và dự án gần đây. Nhà cung cấp webhook được lưu trữ bắt buộc dùng HTTPS; đích generic và n8n có thể dùng HTTP cho bên nhận cục bộ/tự lưu trữ, và quá trình gửi không theo redirect.
+
+---
+
+## OpenMaus Workbench
+
+Mở `/workbench` để xem Agent, lượt và sự kiện công cụ OpenMaus trực tiếp bên cạnh danh sách vấn đề lưu bền. Trang làm mới mỗi 5 giây. Vấn đề giữ bằng chứng đầu tiên, giả thuyết, bước tiếp theo và lịch sử đánh giá qua các phiên, tách theo nguồn, dự án và môi trường. Dự án chưa xác định được tách theo luồng.
+
+Đặt `OPENMAUS_URL`, build client rồi chạy `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. Điểm khởi chạy này phục vụ HTTP API và giao diện mà không chạy trình nhập CLI gốc, cài hook, theo dõi cấu hình nhà cung cấp hay ghi sổ đăng ký hook. Điểm khởi chạy `npm start` hiện có cũng hỗ trợ cấu hình OpenMaus. Không đặt `OPENMAUS_URL` thì nguồn OpenMaus không khởi chạy.
+
+Bản xem trước sự kiện, đầu ra bị cắt và khoảng trống thu thập vẫn được hiển thị là bằng chứng chưa đầy đủ. `OPENMAUS_DATA_DIR` tùy chọn cung cấp nhật ký sự kiện cục bộ; `OPENMAUS_INCLUDE_NATIVE=1` nhập thêm bản ghi gốc. Chỉ chờ lâu chưa chứng minh có trở ngại, và kết thúc phiên không giải quyết một vấn đề.
+
+Đánh giá ngữ nghĩa cần `WORKBENCH_ANALYSIS_BASE_URL` và `WORKBENCH_ANALYSIS_MODEL`; endpoint cục bộ có thể không cần API key. Nếu chưa cấu hình, đánh giá báo `unconfigured` và giữ sự kiện chờ xử lý. Đánh giá tự động mặc định chạy mỗi 5 phút. Mỗi lượt xử lý tối đa 100 sự kiện mới trong 4 phạm vi, tối đa 48,000 ký tự dữ liệu đánh giá cho mỗi yêu cầu model. `pendingMore` cho biết còn tồn đọng. Không có sự kiện mới thì không gọi model; lỗi giữ nguyên điểm kiểm tra. Model đề xuất vấn đề có liên kết bằng chứng và bước tiếp theo. Chỉ người dùng mới được giải quyết vấn đề, kèm ghi chú xác minh.
+
+[docs/WORKBENCH.md](./docs/WORKBENCH.md)
 
 ---
 
@@ -488,7 +504,7 @@ Mọi cổng host mặc định chỉ bind vào loopback: dashboard `4820`, MCP 
 
 ## Nó hoạt động như thế nào
 
-Bảng điều khiển tích hợp với Claude Code thông qua hệ thống hook gốc của nó để cung cấp khả năng giám sát hoạt động của Agent theo thời gian thực. Dưới đây là tổng quan về kiến ​​trúc và luồng dữ liệu:
+Bảng điều khiển tích hợp với Claude Code thông qua hệ thống hook gốc của nó để cung cấp khả năng giám sát hoạt động của Agent theo thời gian thực. Dưới đây là tổng quan về kiến trúc và luồng dữ liệu:
 
 ```mermaid
 sequenceDiagram
@@ -512,7 +528,7 @@ sequenceDiagram
 ```
 
 > [!QUAN TRỌNG]
-> Xem [KIẾN TRÚC.md](./ARCHITECTURE.md) để tìm hiểu sâu về kiến ​​trúc máy chủ, lược đồ cơ sở dữ liệu, tuyến API, thiết kế WebSocket, định tuyến máy khách, luồng trình xử lý hook, chế độ triển khai và sơ đồ vòng đời chi tiết cho phiên và tác nhân.
+> Xem [KIẾN TRÚC.md](./ARCHITECTURE.md) để tìm hiểu sâu về kiến trúc máy chủ, lược đồ cơ sở dữ liệu, tuyến API, thiết kế WebSocket, định tuyến máy khách, luồng trình xử lý hook, chế độ triển khai và sơ đồ vòng đời chi tiết cho phiên và tác nhân.
 
 ### Vòng đời hook
 
@@ -530,6 +546,9 @@ sequenceDiagram
    - Đồng bộ dự án liên tục kết hợp quét ngay lập tức, `fs.watch` có debounce và polling `DASHBOARD_SESSION_SYNC_MS`, mặc định 30 giây. Một cache mtime chỉ phân tích lại transcript mới hoặc lớn hơn và broadcast cùng các frame phiên như hook.
 4. **WebSocket** phát thay đổi đã commit.
 5. **UI** làm mới chế độ xem bị ảnh hưởng mà không cần polling.
+
+OpenMaus dùng luồng riêng: sự kiện WebSocket và nhật ký cục bộ tùy chọn đi vào kho sự kiện workbench; giao diện `/workbench` thăm dò mỗi 5 giây. Đánh giá tăng dần gắn ID sự kiện chính xác vào vấn đề lưu bền mà không thay đổi trạng thái thực thi.
+
 
 ### Máy trạng thái Agent
 
@@ -651,6 +670,18 @@ flowchart LR
 | `DASHBOARD_ENV_PATH` | `.env` của kho mã | Tệp dotenv có thể ghi dùng để lưu override thư mục nhà cung cấp; container mặc định dùng `/app/config/.env`. |
 | `CCAM_DASHBOARD_URL` | phát hiện localhost | Đích hook từ xa. URL không phải loopback bắt buộc dùng HTTPS và hook token. |
 | `CCAM_HOOK_TOKEN` / `CCAM_HOOK_TOKEN_FILE` | chưa đặt | Thông tin xác thực client hook gửi dưới dạng `x-ccam-hook-token`. |
+| `DASHBOARD_DATA_DIR` | `(auto)` | Thư mục cơ sở dữ liệu cục bộ; chọn đường dẫn riêng cho workbench độc lập. |
+| `OPENMAUS_URL` | `(unset)` | URL backend OpenMaus; chưa đặt thì tắt nguồn này. |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | Định danh ổn định cho nguồn OpenMaus. |
+| `OPENMAUS_TOKEN` | `(empty)` | Token xác thực OpenMaus tùy chọn. |
+| `OPENMAUS_DATA_DIR` | `(empty)` | Thư mục dữ liệu OpenMaus cục bộ tùy chọn để đọc nhật ký sự kiện. |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | Đặt 1 để nhập thêm bản ghi gốc trong thư mục dữ liệu cục bộ. |
+| `OPENMAUS_ENVIRONMENT` | `(empty)` | Nhãn phạm vi môi trường, chẳng hạn simulation hoặc robot. |
+| `WORKBENCH_ANALYSIS_BASE_URL` | `(unset)` | Endpoint model tương thích OpenAI; cần cho đánh giá ngữ nghĩa. |
+| `WORKBENCH_ANALYSIS_MODEL` | `(unset)` | Định danh model; phải cấu hình cùng endpoint. |
+| `WORKBENCH_ANALYSIS_API_KEY` | `(empty)` | API key của model, tùy chọn; endpoint cục bộ có thể bỏ qua. |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | Thời gian chờ tối đa cho yêu cầu model, tính bằng mili giây. |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | Chu kỳ đánh giá tự động, tính bằng mili giây; 0 tắt, giá trị bật tối thiểu là 10000. |
 
 > [!IMPORTANT]
 > Máy chủ mặc định chỉ chạy trên loopback. Truy cập LAN cần `DASHBOARD_HOST`, `DASHBOARD_TOKEN` và giá trị `DASHBOARD_ALLOWED_HOSTS` tương ứng. Xem [`.env.example`](./.env.example) và [chính sách bảo mật](./.github/SECURITY.md).
@@ -739,6 +770,7 @@ Nếu `ccam` không có trên `PATH`, hãy chạy `npm link` một lần từ th
 | `npm run dev:client`    | Chỉ khởi động máy chủ Vite dev                             |
 | `npm run build`         | Xây dựng ứng dụng khách React thành `client/dist/`                   |
 | `npm start`             | Bắt đầu máy chủ sản xuất (phục vụ máy khách được xây dựng)              |
+| `npm run start:workbench` | Khởi chạy OpenMaus workbench độc lập, không chạy trình nhập gốc, cài hook, theo dõi cấu hình hay ghi sổ đăng ký hook |
 | `npm run install-hooks` | Định cấu hình móc Claude Code trong `~/.claude/settings.json`   |
 | `npm run seed`          | Điền vào cơ sở dữ liệu với dữ liệu mẫu                         |
 | `npm run import-history`| Nhập các phiên kế thừa từ `~/.claude/` (cũng chạy khi khởi động) |
@@ -1345,8 +1377,8 @@ Bảng điều khiển xử lý các loại hook Claude Code này:
 | `SessionEnd`      | CLI Claude Code thoát          | Xóa cờ chờ. Nếu phiên đang ở trạng thái `error`, trạng thái lỗi được giữ nguyên; ngược lại đánh dấu tất cả Agent + phiên là `completed` |
 | `Compaction`   | `/compact` được phát hiện trong JSONL   | Tạo một tác nhân phụ nén (loại `compaction`) và sự kiện Nén. Được phát hiện qua các mục `isCompactSummary` trong bản ghi JSONL. Cũng được phát hiện bởi máy quét định kỳ cho các phiên hoạt động |
 | `APIError`     | Lỗi API trong bản ghi JSONL  | Được trích xuất từ các mục nhập `isApiErrorMessage` (hạn ngạch, giới hạn tỷ lệ, yêu cầu không hợp lệ) và phản hồi thô `type: "error"`. **Ngay lập tức đánh dấu phiên và agent là `error`** — trước đây chỉ ghi nhận sự kiện mà không thay đổi trạng thái. Được lưu trữ dưới dạng sự kiện với chi tiết lỗi |
-| `TurnDuration` | Xoay thời gian trong bảng điểm JSONL| Trích xuất từ ​​​​các tin nhắn `system` kiểu con `turn_duration` có `durationMs`. Được lưu trữ dưới dạng sự kiện để phân tích thời gian theo cấp độ |
-| `ToolError`    | Lỗi kết quả công cụ trong JSONL     | Trích xuất từ ​​​​các mục `toolUseResult.is_error`. Theo dõi lỗi cấp công cụ để phân tích lan truyền lỗi |
+| `TurnDuration` | Xoay thời gian trong bảng điểm JSONL| Trích xuất từ các tin nhắn `system` kiểu con `turn_duration` có `durationMs`. Được lưu trữ dưới dạng sự kiện để phân tích thời gian theo cấp độ |
+| `ToolError`    | Lỗi kết quả công cụ trong JSONL     | Trích xuất từ các mục `toolUseResult.is_error`. Theo dõi lỗi cấp công cụ để phân tích lan truyền lỗi |
 | `RemoteToolEvent` | Tool call do một máy từ xa đẩy lên | Được `POST /api/hooks/ingest-batch` ghi cho mỗi mục `tool_events[]` mà một máy roaming/sau NAT đẩy lên. Khử trùng lặp theo `(session_id, event_type, uuid)` với cả hàng đã commit lẫn trong cùng batch, nên gửi lại batch là an toàn |
 | `RemoteTurn` | Thời lượng lượt do một máy từ xa đẩy lên | Được `POST /api/hooks/ingest-batch` ghi cho mỗi mục `turns[]`, mang theo `duration_ms` của lượt đó. Khử trùng lặp giống `RemoteToolEvent` |
 | `Interrupted`  | Lượt bị người dùng hủy (Esc) | Được tổng hợp bởi watchdog — `Esc` không kích hoạt hook nào, nên một phiên kẹt ở `working` được phát hiện từ dấu `[Request interrupted by user]` trong transcript hoặc, khi Esc xảy ra trước khi có bất kỳ output nào, từ idle-working timeout (`DASHBOARD_WORKING_IDLE_SECONDS`). Phiên chuyển sang **Đang chờ** (giống như một `Stop` bình thường) |
@@ -2000,7 +2032,7 @@ flowchart TD
 
 ## Chế độ triển khai
 
-Chúng tôi hỗ trợ cả hai chế độ triển khai phát triển và sản xuất với các kiến ​​trúc quy trình khác nhau:
+Chúng tôi hỗ trợ cả hai chế độ triển khai phát triển và sản xuất với các kiến trúc quy trình khác nhau:
 
 ```mermaid
 graph LR

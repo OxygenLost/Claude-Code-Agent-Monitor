@@ -651,6 +651,7 @@
           <a href="#overview" class="nav-link"><span class="nav-icon">◈</span>Overview</a>
           <a href="#features" class="nav-link"><span class="nav-icon">◈</span>Features</a>
           <a href="#quickstart" class="nav-link"><span class="nav-icon">◈</span>Quick Start</a>
+          <a href="#openmaus-workbench" class="nav-link"><span class="nav-icon">◈</span>OpenMaus Workbench</a>
           <a href="#configuration" class="nav-link"><span class="nav-icon">◈</span>Configuration</a>
           <a href="#scripts" class="nav-link"><span class="nav-icon">◈</span>Scripts Reference</a>
           <a href="#cli" class="nav-link"><span class="nav-icon">◈</span>ccam CLI</a>
@@ -2019,6 +2020,16 @@ npm run mcp:start:repl         # interactive CLI with tab completion</code></pre
           </div>
         </section>
 
+        <!-- OpenMaus Monitor + Supervisor -->
+        <section id="openmaus-workbench">
+          <div class="section-label">◈ Workbench</div>
+          <h2>OpenMaus Workbench</h2>
+          <p>Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.</p>
+          <p>Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.</p>
+          <p>Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.</p>
+          <p>Semantic review requires <code>WORKBENCH_ANALYSIS_BASE_URL</code> and <code>WORKBENCH_ANALYSIS_MODEL</code>; a local endpoint may omit the API key. Otherwise the review reports <code>unconfigured</code> and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. <code>pendingMore</code> indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.</p>
+        </section>
+
         <!-- ─── Configuration ─────────────────────────────────────────────── -->
         <section id="configuration">
           <div class="section-label">◈ Configuration</div>
@@ -2224,6 +2235,18 @@ npm run mcp:start:repl         # interactive CLI with tab completion</code></pre
                     <code>client/dist/</code>
                   </td>
                 </tr>
+                              <tr><td><code>DASHBOARD_DATA_DIR</code></td><td><code>(auto)</code></td><td>Local database directory; choose a separate path for an independent workbench.</td></tr>
+                <tr><td><code>OPENMAUS_URL</code></td><td><code>(unset)</code></td><td>OpenMaus backend URL; unset disables this source.</td></tr>
+                <tr><td><code>OPENMAUS_SOURCE_ID</code></td><td><code>openmaus</code></td><td>Stable identifier for the OpenMaus source.</td></tr>
+                <tr><td><code>OPENMAUS_TOKEN</code></td><td><code>(empty)</code></td><td>Optional OpenMaus authentication token.</td></tr>
+                <tr><td><code>OPENMAUS_DATA_DIR</code></td><td><code>(empty)</code></td><td>Optional local OpenMaus data directory for event journals.</td></tr>
+                <tr><td><code>OPENMAUS_INCLUDE_NATIVE</code></td><td><code>0</code></td><td>Opt in to native records in the local data directory with 1.</td></tr>
+                <tr><td><code>OPENMAUS_ENVIRONMENT</code></td><td><code>(empty)</code></td><td>Environment scope label, such as simulation or robot.</td></tr>
+                <tr><td><code>WORKBENCH_ANALYSIS_BASE_URL</code></td><td><code>(unset)</code></td><td>OpenAI-compatible model endpoint; required for semantic review.</td></tr>
+                <tr><td><code>WORKBENCH_ANALYSIS_MODEL</code></td><td><code>(unset)</code></td><td>Model identifier; required together with the endpoint.</td></tr>
+                <tr><td><code>WORKBENCH_ANALYSIS_API_KEY</code></td><td><code>(empty)</code></td><td>Optional model API key; local endpoints may omit it.</td></tr>
+                <tr><td><code>WORKBENCH_ANALYSIS_TIMEOUT_MS</code></td><td><code>60000</code></td><td>Model request timeout in milliseconds.</td></tr>
+                <tr><td><code>WORKBENCH_REVIEW_INTERVAL_MS</code></td><td><code>300000</code></td><td>Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000.</td></tr>
               </tbody>
             </table>
           </div>
@@ -2305,6 +2328,11 @@ npm run mcp:start:repl         # interactive CLI with tab completion</code></pre
                   <td><code>start</code></td>
                   <td><code>npm start</code></td>
                   <td>Start Express in production mode serving built client</td>
+                </tr>
+                <tr>
+                  <td><code>start:workbench</code></td>
+                  <td><code>npm run start:workbench</code></td>
+                  <td>Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes</td>
                 </tr>
                 <tr>
                   <td><code>install-hooks</code></td>
@@ -7322,8 +7350,8 @@ npm run install-hooks</code></pre>
     <!-- Body-content translations — must load before script.js so the
          i18n engine sees window.__WIKI_CONTENT_I18N. Both are deferred, so they
          run in document order. -->
-    <script src="i18n-content.js?v=126" defer></script>
-    <script src="script.js?v=59" defer></script>
+    <script src="i18n-content.js?v=127" defer></script>
+    <script src="script.js?v=60" defer></script>
     <script>
       (function () {
         var carousel = document.getElementById("feature-carousel");

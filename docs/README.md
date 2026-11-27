@@ -6,6 +6,7 @@ Comprehensive documentation for the Agent Dashboard project.
 
 ## Quick Links
 
+- [OpenMaus Workbench](./WORKBENCH.md) - Live external-agent monitoring, persistent issues and evidence-backed reviews
 - [Complete English Guide](../README-EN.md) - Full product, configuration, API, lifecycle, desktop, and deployment reference
 - Full localized guides: [中文](../README-CN.md) · [Tiếng Việt](../README-VN.md) · [한국어](../README-KO.md) · [Español](../README-ES.md)
 - [Operator Handbook](https://github.com/hoangsonww/Claude-Code-Agent-Monitor/wiki) - Task-oriented usage, operations, automation, and troubleshooting

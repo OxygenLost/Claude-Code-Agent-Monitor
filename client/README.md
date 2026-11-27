@@ -69,6 +69,14 @@ Cursor cards use the native session title plus `Cursor · <project>`, subagent-c
 
 Chart legends use the shared `PaginatedLegend.tsx` component. Lists at or below the configured page size render exactly as before with no controls. Longer Analytics donut legends and data-driven Workflows legends render one bounded page at a time with localized Previous / Next buttons and an accessible visible-range announcement, so labels stay reachable without expanding the chart card indefinitely.
 
+### External-agent Workbench
+
+`/workbench` combines live OpenMausBot activity with a persistent issue ledger. The source connection and evidence-coverage labels stay visible; tool previews, truncated output, and history gaps are never presented as complete logs. Selecting an Agent opens its thread timeline, and expandable events retain collected input/output and can be linked to an issue. Event links use `?event=<stored-event-id>` and can be opened independently of the current timeline page.
+
+Issues have their own lifecycle, hypotheses, next action, first-seen time, and latest evidence time. A conversation ending does not resolve an issue. Resolving one requires an explicit verification note. Optional supervisor review shows model interpretations separately from source records and displays unconfigured or failed reviews without hiding the monitor. The page polls every five seconds and can pause refresh while inspecting evidence; it does not require installing local CLI hooks. All workbench UI strings ship in the existing five locales.
+
+The page uses the authenticated `api.workbench` client under `/api/workbench`; it deliberately does not inherit native Claude/Codex provider filters. `lib/workbench.ts` defines the source, event, issue and review contracts. `WorkbenchTimeline.tsx` and `WorkbenchIssues.tsx` own the focused evidence and issue interactions.
+
 ### Run Agent and Agent Config
 
 `/run` deliberately opens on a provider choice, then keeps an accessible Claude Code / Codex toggle beside the live-status chip. Claude preserves the established headless and stream-json conversation experience. Codex uses the native local `codex app-server` protocol for a real interactive thread: it supports a model selected from the signed-in live catalog, its own approval policy and sandbox selection, stop, resume, follow-ups, and re-attach. WebSocket `run_stream` frames are normalized in `Run.tsx`, so both providers render messages, reasoning, command/tool activity, file changes, and status changes in the same resilient live view.

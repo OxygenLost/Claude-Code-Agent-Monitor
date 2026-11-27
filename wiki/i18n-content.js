@@ -6,6 +6,35 @@
  */
 window.__WIKI_CONTENT_I18N = {
   zh: {
+    "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
+      "启动独立 OpenMaus 工作台，不启动原生导入器、Hook 安装、配置监视或 Hook 注册表写入",
+    "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
+      "打开 <code>/workbench</code>，在同一页面查看实时 OpenMaus Agent、回合、工具事件和长期问题列表。页面每 5 秒刷新。问题按来源、项目和环境隔离，跨会话保留首次证据、假设、下一步与回顾历史。项目未知时按线程隔离。",
+    "Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.":
+      "配置 <code>OPENMAUS_URL</code>，构建客户端，再运行 <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>。此入口提供 HTTP API 和界面，不启动原生 CLI 导入器、不安装 Hook、不监视 Provider 配置，也不写入 Hook 注册表。既有 <code>npm start</code> 入口同样支持 OpenMaus 配置。未配置 <code>OPENMAUS_URL</code> 时不启动 OpenMaus 数据源。",
+    "Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.":
+      "事件预览、截断输出和采集缺口会明确显示为不完整证据。可选的 <code>OPENMAUS_DATA_DIR</code> 提供本地事件日志；<code>OPENMAUS_INCLUDE_NATIVE=1</code> 可额外导入原生记录。仅有长时间等待不足以证明卡点，会话结束也不会关闭问题。",
+    "Semantic review requires <code>WORKBENCH_ANALYSIS_BASE_URL</code> and <code>WORKBENCH_ANALYSIS_MODEL</code>; a local endpoint may omit the API key. Otherwise the review reports <code>unconfigured</code> and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. <code>pendingMore</code> indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.":
+      "语义回顾需要 <code>WORKBENCH_ANALYSIS_BASE_URL</code> 和 <code>WORKBENCH_ANALYSIS_MODEL</code>；本地端点可不设 API Key。未配置时回顾状态为 <code>unconfigured</code>，事件保留待处理。自动回顾默认每 5 分钟运行。每轮最多消费 100 个新事件、覆盖 4 个范围，每次模型请求的回顾数据最多 48,000 字符。<code>pendingMore</code> 表示仍有积压。没有新事件就不调用模型；失败时保留处理进度。模型提出关联证据的问题和下一步，只有人工填写验证说明后才能关闭问题。",
+    "Local database directory; choose a separate path for an independent workbench.":
+      "本地数据库目录；独立工作台应使用单独路径。",
+    "OpenMaus backend URL; unset disables this source.":
+      "OpenMaus 后端 URL；未设置时禁用此数据源。",
+    "Stable identifier for the OpenMaus source.": "OpenMaus 数据源的稳定标识。",
+    "Optional OpenMaus authentication token.": "可选的 OpenMaus 认证令牌。",
+    "Optional local OpenMaus data directory for event journals.":
+      "可选的 OpenMaus 本地数据目录，用于读取事件日志。",
+    "Opt in to native records in the local data directory with 1.":
+      "设为 1 时额外读取本地数据目录中的原生记录。",
+    "Environment scope label, such as simulation or robot.":
+      "环境范围标签，例如 simulation 或 robot。",
+    "OpenAI-compatible model endpoint; required for semantic review.":
+      "OpenAI 兼容模型端点；语义回顾必需。",
+    "Model identifier; required together with the endpoint.": "模型标识；须与端点一起配置。",
+    "Optional model API key; local endpoints may omit it.": "可选模型 API Key；本地端点可不设。",
+    "Model request timeout in milliseconds.": "模型请求超时，单位毫秒。",
+    "Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000.":
+      "自动回顾间隔，单位毫秒；0 禁用，启用时最小值 10000。",
     "Settings → Editors adds VS Code, Cursor, VS Code Insiders, Windsurf, or VSCodium and chooses a default. Session cards, Dashboard session cards, the Sessions list, and session details open the working folder through an editor link, with a selector for other configured editors. Preferences stay in this browser. Requires localhost access, a local-source session, an installed editor, and an existing folder on this computer. Missing paths and remote sessions are disabled; missing folders or apps cannot be detected. No agent conversation is resumed or shell command run.":
       "设置 → 编辑器可添加 VS Code、Cursor、VS Code Insiders、Windsurf 或 VSCodium，并选择默认编辑器。会话卡片、仪表盘会话卡片、会话列表和详情通过编辑器链接打开工作文件夹，选择器可切换其他已配置编辑器。偏好仅保存在此浏览器中。需要通过 localhost 访问、来自本地的会话、已安装的编辑器以及此计算机上已存在的文件夹。缺少路径和远程会话会被禁用；无法检测缺失的文件夹或应用。不会恢复 Agent 对话或执行 shell 命令。",
     "Launch the desktop app and <code>npm run dev</code> at the same time and both stay real-time. Each server records its <code>{port, pid, startedAt, dataDir, claudeHome}</code> in a local <code>.agent-dashboard.json</code> registry. When either <code>CLAUDE_HOME</code> or <code>CLAUDE_CONFIG_DIR</code> relocates the Claude home, that registry stays in machine-local app data. The hook handler sends events only to live servers whose canonical Claude home matches the hook process, and stale entries are removed using local PID checks.":
@@ -1521,6 +1550,38 @@ window.__WIKI_CONTENT_I18N = {
       "<strong>服务端分页</strong>的表格，列出每一个已记录的会话。每一页只获取对应的数据片段，因此无论会话数量多少，成本计算都保持有界。针对 <code>id</code>、<code>name</code> 和 <code>cwd</code> 的不区分大小写搜索在服务端运行，并带有 300 ms 防抖；状态过滤器可与搜索组合以精确缩小范围。可搜索的复选框项目选择器支持选择多个目录；完整长路径仍可查看，紧凑的触发器文字让筛选栏保持易读。排序使用相同的自定义下拉模式。每一行显示会话的真实名称（从 transcript 实时同步：<code>/rename</code> 或 <code>claude -n</code> 标题，否则使用自动标题，再否则使用首条用户 prompt，并回退到短 ID）、状态徽章、agent 数量、时长、模型和预估成本。点击任意行即可深入查看完整的会话详情视图，包含对话记录和 agent 层级。",
   },
   vi: {
+    "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
+      "Khởi chạy OpenMaus workbench độc lập, không chạy trình nhập gốc, cài hook, theo dõi cấu hình hay ghi sổ đăng ký hook",
+    "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
+      "Mở <code>/workbench</code> để xem Agent, lượt và sự kiện công cụ OpenMaus trực tiếp bên cạnh danh sách vấn đề lưu bền. Trang làm mới mỗi 5 giây. Vấn đề giữ bằng chứng đầu tiên, giả thuyết, bước tiếp theo và lịch sử đánh giá qua các phiên, tách theo nguồn, dự án và môi trường. Dự án chưa xác định được tách theo luồng.",
+    "Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.":
+      "Đặt <code>OPENMAUS_URL</code>, build client rồi chạy <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. Điểm khởi chạy này phục vụ HTTP API và giao diện mà không chạy trình nhập CLI gốc, cài hook, theo dõi cấu hình nhà cung cấp hay ghi sổ đăng ký hook. Điểm khởi chạy <code>npm start</code> hiện có cũng hỗ trợ cấu hình OpenMaus. Không đặt <code>OPENMAUS_URL</code> thì nguồn OpenMaus không khởi chạy.",
+    "Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.":
+      "Bản xem trước sự kiện, đầu ra bị cắt và khoảng trống thu thập vẫn được hiển thị là bằng chứng chưa đầy đủ. <code>OPENMAUS_DATA_DIR</code> tùy chọn cung cấp nhật ký sự kiện cục bộ; <code>OPENMAUS_INCLUDE_NATIVE=1</code> nhập thêm bản ghi gốc. Chỉ chờ lâu chưa chứng minh có trở ngại, và kết thúc phiên không giải quyết một vấn đề.",
+    "Semantic review requires <code>WORKBENCH_ANALYSIS_BASE_URL</code> and <code>WORKBENCH_ANALYSIS_MODEL</code>; a local endpoint may omit the API key. Otherwise the review reports <code>unconfigured</code> and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. <code>pendingMore</code> indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.":
+      "Đánh giá ngữ nghĩa cần <code>WORKBENCH_ANALYSIS_BASE_URL</code> và <code>WORKBENCH_ANALYSIS_MODEL</code>; endpoint cục bộ có thể không cần API key. Nếu chưa cấu hình, đánh giá báo <code>unconfigured</code> và giữ sự kiện chờ xử lý. Đánh giá tự động mặc định chạy mỗi 5 phút. Mỗi lượt xử lý tối đa 100 sự kiện mới trong 4 phạm vi, tối đa 48,000 ký tự dữ liệu đánh giá cho mỗi yêu cầu model. <code>pendingMore</code> cho biết còn tồn đọng. Không có sự kiện mới thì không gọi model; lỗi giữ nguyên điểm kiểm tra. Model đề xuất vấn đề có liên kết bằng chứng và bước tiếp theo. Chỉ người dùng mới được giải quyết vấn đề, kèm ghi chú xác minh.",
+    "Local database directory; choose a separate path for an independent workbench.":
+      "Thư mục cơ sở dữ liệu cục bộ; chọn đường dẫn riêng cho workbench độc lập.",
+    "OpenMaus backend URL; unset disables this source.":
+      "URL backend OpenMaus; chưa đặt thì tắt nguồn này.",
+    "Stable identifier for the OpenMaus source.": "Định danh ổn định cho nguồn OpenMaus.",
+    "Optional OpenMaus authentication token.": "Token xác thực OpenMaus tùy chọn.",
+    "Optional local OpenMaus data directory for event journals.":
+      "Thư mục dữ liệu OpenMaus cục bộ tùy chọn để đọc nhật ký sự kiện.",
+    "Opt in to native records in the local data directory with 1.":
+      "Đặt 1 để nhập thêm bản ghi gốc trong thư mục dữ liệu cục bộ.",
+    "Environment scope label, such as simulation or robot.":
+      "Nhãn phạm vi môi trường, chẳng hạn simulation hoặc robot.",
+    "OpenAI-compatible model endpoint; required for semantic review.":
+      "Endpoint model tương thích OpenAI; cần cho đánh giá ngữ nghĩa.",
+    "Model identifier; required together with the endpoint.":
+      "Định danh model; phải cấu hình cùng endpoint.",
+    "Optional model API key; local endpoints may omit it.":
+      "API key của model, tùy chọn; endpoint cục bộ có thể bỏ qua.",
+    "Model request timeout in milliseconds.":
+      "Thời gian chờ tối đa cho yêu cầu model, tính bằng mili giây.",
+    "Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000.":
+      "Chu kỳ đánh giá tự động, tính bằng mili giây; 0 tắt, giá trị bật tối thiểu là 10000.",
     "Settings → Editors adds VS Code, Cursor, VS Code Insiders, Windsurf, or VSCodium and chooses a default. Session cards, Dashboard session cards, the Sessions list, and session details open the working folder through an editor link, with a selector for other configured editors. Preferences stay in this browser. Requires localhost access, a local-source session, an installed editor, and an existing folder on this computer. Missing paths and remote sessions are disabled; missing folders or apps cannot be detected. No agent conversation is resumed or shell command run.":
       "Cài đặt → Trình soạn thảo cho phép thêm VS Code, Cursor, VS Code Insiders, Windsurf hoặc VSCodium và chọn mặc định. Thẻ phiên, thẻ phiên trong Tổng quan, danh sách phiên và trang chi tiết mở thư mục làm việc qua liên kết trình soạn thảo, với bộ chọn để chuyển sang trình soạn thảo khác đã cấu hình. Tùy chọn chỉ lưu trong trình duyệt này. Cần truy cập qua localhost, phiên từ nguồn cục bộ, trình soạn thảo đã cài và thư mục tồn tại trên máy tính này. Vô hiệu hóa khi thiếu đường dẫn hoặc phiên từ xa; không thể phát hiện thư mục hay ứng dụng bị thiếu. Không tiếp tục hội thoại Agent hay chạy lệnh shell.",
     "Launch the desktop app and <code>npm run dev</code> at the same time and both stay real-time. Each server records its <code>{port, pid, startedAt, dataDir, claudeHome}</code> in a local <code>.agent-dashboard.json</code> registry. When either <code>CLAUDE_HOME</code> or <code>CLAUDE_CONFIG_DIR</code> relocates the Claude home, that registry stays in machine-local app data. The hook handler sends events only to live servers whose canonical Claude home matches the hook process, and stale entries are removed using local PID checks.":
@@ -3060,6 +3121,37 @@ window.__WIKI_CONTENT_I18N = {
       "Bảng <strong>phân trang phía máy chủ</strong> liệt kê mọi phiên đã ghi. Mỗi trang chỉ lấy phần dữ liệu của mình nên việc tính chi phí luôn có giới hạn, dù có bao nhiêu phiên. Tìm kiếm không phân biệt hoa thường trên <code>id</code>, <code>name</code> và <code>cwd</code> chạy ở phía máy chủ với độ trễ chống dội 300 ms; bộ lọc trạng thái kết hợp với tìm kiếm để thu hẹp chính xác. Bộ chọn dự án dạng hộp kiểm có thể tìm kiếm hỗ trợ chọn nhiều thư mục; đường dẫn dài vẫn có thể xem đầy đủ, còn văn bản gọn trên nút giữ thanh lọc dễ đọc. Sắp xếp dùng cùng mẫu menu tùy chỉnh. Mỗi hàng hiển thị tên thật của phiên (đồng bộ trực tiếp từ bản ghi: tiêu đề <code>/rename</code> hoặc <code>claude -n</code>, nếu không thì tiêu đề tự động, nếu vẫn không có thì prompt đầu tiên của người dùng, với dự phòng là ID ngắn), huy hiệu trạng thái, số lượng agent, thời lượng, mô hình và chi phí ước tính. Nhấp vào bất kỳ hàng nào để đi sâu vào chế độ xem chi tiết đầy đủ của phiên với bản ghi hội thoại và phân cấp agent.",
   },
   ko: {
+    "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
+      "원시 가져오기, Hook 설치, 설정 감시, Hook 레지스트리 기록 없이 독립 OpenMaus Workbench 시작",
+    "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
+      "<code>/workbench</code>에서 실시간 OpenMaus Agent, 턴, 도구 이벤트와 지속적인 문제 목록을 함께 확인합니다. 페이지는 5초마다 새로 고칩니다. 문제는 출처, 프로젝트, 환경별로 분리되며 세션이 바뀌어도 첫 근거, 가설, 다음 행동, 검토 기록을 유지합니다. 프로젝트를 알 수 없으면 스레드별로 분리합니다.",
+    "Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.":
+      "<code>OPENMAUS_URL</code>을 설정하고 클라이언트를 빌드한 다음 <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>를 실행합니다. 이 진입점은 HTTP API와 UI를 제공하며 원시 CLI 가져오기, Hook 설치, Provider 설정 감시, Hook 레지스트리 기록은 시작하지 않습니다. 기존 <code>npm start</code> 진입점도 OpenMaus 설정을 지원합니다. <code>OPENMAUS_URL</code>이 없으면 OpenMaus 소스를 시작하지 않습니다.",
+    "Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.":
+      "이벤트 미리보기, 잘린 출력, 수집 공백은 불완전한 근거로 표시합니다. 선택적 <code>OPENMAUS_DATA_DIR</code>은 로컬 이벤트 로그를 제공하며 <code>OPENMAUS_INCLUDE_NATIVE=1</code>은 원시 기록도 가져옵니다. 오래 기다렸다는 사실만으로 장애를 판정하지 않으며 세션이 끝나도 문제를 해결 처리하지 않습니다.",
+    "Semantic review requires <code>WORKBENCH_ANALYSIS_BASE_URL</code> and <code>WORKBENCH_ANALYSIS_MODEL</code>; a local endpoint may omit the API key. Otherwise the review reports <code>unconfigured</code> and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. <code>pendingMore</code> indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.":
+      "의미 검토에는 <code>WORKBENCH_ANALYSIS_BASE_URL</code>과 <code>WORKBENCH_ANALYSIS_MODEL</code>이 필요합니다. 로컬 엔드포인트는 API Key를 생략할 수 있습니다. 설정이 없으면 <code>unconfigured</code>를 반환하고 이벤트를 대기 상태로 유지합니다. 자동 검토는 기본 5분 간격입니다. 검토 한 번에 최대 100개의 새 이벤트와 4개 범위를 처리하며 모델 요청당 검토 데이터는 최대 48,000자입니다. <code>pendingMore</code>는 남은 적체를 뜻합니다. 새 이벤트가 없으면 모델을 호출하지 않고 실패하면 체크포인트를 유지합니다. 모델은 근거가 연결된 문제와 다음 행동을 제안합니다. 검증 설명을 작성한 사용자만 문제를 해결 처리할 수 있습니다.",
+    "Local database directory; choose a separate path for an independent workbench.":
+      "로컬 데이터베이스 디렉터리입니다. 독립 Workbench에는 별도 경로를 사용합니다.",
+    "OpenMaus backend URL; unset disables this source.":
+      "OpenMaus 백엔드 URL입니다. 없으면 이 소스를 비활성화합니다.",
+    "Stable identifier for the OpenMaus source.": "OpenMaus 소스의 고정 식별자입니다.",
+    "Optional OpenMaus authentication token.": "선택적 OpenMaus 인증 토큰입니다.",
+    "Optional local OpenMaus data directory for event journals.":
+      "이벤트 로그를 읽을 선택적 로컬 OpenMaus 데이터 디렉터리입니다.",
+    "Opt in to native records in the local data directory with 1.":
+      "1로 설정하면 로컬 데이터 디렉터리의 원시 기록도 읽습니다.",
+    "Environment scope label, such as simulation or robot.":
+      "simulation 또는 robot 같은 환경 범위 이름입니다.",
+    "OpenAI-compatible model endpoint; required for semantic review.":
+      "의미 검토에 필요한 OpenAI 호환 모델 엔드포인트입니다.",
+    "Model identifier; required together with the endpoint.":
+      "엔드포인트와 함께 설정해야 하는 모델 식별자입니다.",
+    "Optional model API key; local endpoints may omit it.":
+      "선택적 모델 API Key입니다. 로컬 엔드포인트는 생략할 수 있습니다.",
+    "Model request timeout in milliseconds.": "모델 요청 제한 시간이며 단위는 밀리초입니다.",
+    "Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000.":
+      "자동 검토 간격이며 단위는 밀리초입니다. 0은 비활성화, 활성화 최솟값은 10000입니다.",
     "Settings → Editors adds VS Code, Cursor, VS Code Insiders, Windsurf, or VSCodium and chooses a default. Session cards, Dashboard session cards, the Sessions list, and session details open the working folder through an editor link, with a selector for other configured editors. Preferences stay in this browser. Requires localhost access, a local-source session, an installed editor, and an existing folder on this computer. Missing paths and remote sessions are disabled; missing folders or apps cannot be detected. No agent conversation is resumed or shell command run.":
       "설정 → 편집기에서 VS Code, Cursor, VS Code Insiders, Windsurf 또는 VSCodium을 추가하고 기본 편집기를 선택합니다. 세션 카드, 대시보드 세션 카드, 세션 목록, 세션 상세에서 편집기 링크로 작업 폴더를 열며 선택기로 다른 설정된 편집기를 고를 수 있습니다. 환경설정은 이 브라우저에만 저장됩니다. localhost 접속, 로컬 소스 세션, 설치된 편집기와 이 컴퓨터에 존재하는 폴더가 필요합니다. 경로가 없거나 원격 세션이면 비활성화되며 없는 폴더나 앱은 감지할 수 없습니다. Agent 대화를 재개하거나 shell 명령을 실행하지 않습니다.",
     "Launch the desktop app and <code>npm run dev</code> at the same time and both stay real-time. Each server records its <code>{port, pid, startedAt, dataDir, claudeHome}</code> in a local <code>.agent-dashboard.json</code> registry. When either <code>CLAUDE_HOME</code> or <code>CLAUDE_CONFIG_DIR</code> relocates the Claude home, that registry stays in machine-local app data. The hook handler sends events only to live servers whose canonical Claude home matches the hook process, and stale entries are removed using local PID checks.":
@@ -4549,6 +4641,38 @@ window.__WIKI_CONTENT_I18N = {
       "<strong>서버 페이지네이션</strong> 테이블은 기록된 모든 세션을 보여줍니다. 각 페이지는 해당 구간만 가져오므로 세션 수와 관계없이 비용 계산 범위가 제한됩니다. <code>id</code>, <code>name</code>, <code>cwd</code>에 대한 대소문자 구분 없는 검색은 300 ms 디바운스와 함께 서버 측에서 실행되며 상태 필터와 조합할 수 있습니다. 검색 가능한 체크박스 프로젝트 선택기로 여러 디렉터리를 고를 수 있고, 긴 경로는 전체를 확인할 수 있으며 간결한 트리거 텍스트가 필터 바를 읽기 쉽게 유지합니다. 정렬도 같은 맞춤 드롭다운 패턴을 사용합니다. 각 행은 세션의 실제 이름(트랜스크립트에서 실시간으로 동기화됨: <code>/rename</code> 또는 <code>claude -n</code> 제목, 없으면 자동 생성된 제목, 그마저도 없으면 첫 사용자 프롬프트, 최종적으로 짧은 ID로 대체), 상태 배지, 에이전트 수, 지속 시간, 모델, 예상 비용을 표시합니다. 행을 클릭하면 대화 트랜스크립트와 에이전트 계층 구조가 포함된 전체 세션 상세 화면으로 이동합니다.",
   },
   es: {
+    "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
+      "Iniciar el workbench independiente de OpenMaus sin importadores nativos, instalación de hooks, vigilancia de configuración ni escritura del registro de hooks",
+    "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
+      "Abre <code>/workbench</code> para ver agentes, turnos y eventos de herramientas de OpenMaus en vivo junto a una lista de problemas persistentes. La página se actualiza cada 5 segundos. Los problemas conservan la primera evidencia, hipótesis, siguiente acción e historial de revisiones entre sesiones, separados por origen, proyecto y entorno. Los proyectos desconocidos se aíslan por hilo.",
+    "Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.":
+      "Define <code>OPENMAUS_URL</code>, compila el cliente y ejecuta <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. Esta entrada sirve la API HTTP y la interfaz sin iniciar importadores CLI nativos, instalar hooks, vigilar la configuración de proveedores ni escribir el registro de hooks. La entrada existente <code>npm start</code> también admite la configuración de OpenMaus. Sin <code>OPENMAUS_URL</code> no se inicia ninguna fuente de OpenMaus.",
+    "Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.":
+      "Las vistas previas de eventos, la salida truncada y los huecos de recopilación se muestran como evidencia incompleta. <code>OPENMAUS_DATA_DIR</code>, opcional, aporta registros locales de eventos; <code>OPENMAUS_INCLUDE_NATIVE=1</code> importa además registros nativos. Una espera larga por sí sola no demuestra un bloqueo, y terminar una sesión no resuelve un problema.",
+    "Semantic review requires <code>WORKBENCH_ANALYSIS_BASE_URL</code> and <code>WORKBENCH_ANALYSIS_MODEL</code>; a local endpoint may omit the API key. Otherwise the review reports <code>unconfigured</code> and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. <code>pendingMore</code> indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.":
+      "La revisión semántica requiere <code>WORKBENCH_ANALYSIS_BASE_URL</code> y <code>WORKBENCH_ANALYSIS_MODEL</code>; un endpoint local puede omitir la clave de API. Sin configuración, devuelve <code>unconfigured</code> y conserva los eventos pendientes. La revisión automática se ejecuta cada 5 minutos de forma predeterminada. Cada revisión procesa hasta 100 eventos nuevos de 4 ámbitos, con hasta 48,000 caracteres de datos de revisión por solicitud al modelo. <code>pendingMore</code> indica trabajo pendiente. Sin eventos nuevos no se llama al modelo; los fallos conservan el punto de control. El modelo propone problemas vinculados a evidencia y siguientes pasos. Solo una persona puede resolver un problema, con una nota de verificación.",
+    "Local database directory; choose a separate path for an independent workbench.":
+      "Directorio de la base de datos local; elige una ruta separada para un workbench independiente.",
+    "OpenMaus backend URL; unset disables this source.":
+      "URL del backend de OpenMaus; sin definir, esta fuente queda desactivada.",
+    "Stable identifier for the OpenMaus source.": "Identificador estable de la fuente OpenMaus.",
+    "Optional OpenMaus authentication token.": "Token de autenticación de OpenMaus opcional.",
+    "Optional local OpenMaus data directory for event journals.":
+      "Directorio local de datos de OpenMaus opcional para los registros de eventos.",
+    "Opt in to native records in the local data directory with 1.":
+      "Usa 1 para incluir registros nativos del directorio de datos local.",
+    "Environment scope label, such as simulation or robot.":
+      "Etiqueta del ámbito de entorno, como simulation o robot.",
+    "OpenAI-compatible model endpoint; required for semantic review.":
+      "Endpoint de modelo compatible con OpenAI; necesario para la revisión semántica.",
+    "Model identifier; required together with the endpoint.":
+      "Identificador del modelo; se necesita junto con el endpoint.",
+    "Optional model API key; local endpoints may omit it.":
+      "Clave de API del modelo opcional; puede omitirse en endpoints locales.",
+    "Model request timeout in milliseconds.":
+      "Tiempo límite de cada solicitud al modelo, en milisegundos.",
+    "Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000.":
+      "Intervalo de revisión automática en milisegundos; 0 la desactiva, mínimo habilitado 10000.",
     "Settings → Editors adds VS Code, Cursor, VS Code Insiders, Windsurf, or VSCodium and chooses a default. Session cards, Dashboard session cards, the Sessions list, and session details open the working folder through an editor link, with a selector for other configured editors. Preferences stay in this browser. Requires localhost access, a local-source session, an installed editor, and an existing folder on this computer. Missing paths and remote sessions are disabled; missing folders or apps cannot be detected. No agent conversation is resumed or shell command run.":
       "Configuración → Editores permite añadir VS Code, Cursor, VS Code Insiders, Windsurf o VSCodium y elegir uno predeterminado. Las tarjetas de sesión (también las del Panel), la lista y los detalles de las sesiones abren la carpeta de trabajo mediante un enlace del editor, con un selector para los demás editores configurados. Las preferencias quedan en este navegador. Requiere acceso por localhost, una sesión de origen local, un editor instalado y una carpeta existente en este equipo. Las rutas ausentes y las sesiones remotas se desactivan; no se pueden detectar carpetas ni aplicaciones ausentes. No se reanuda la conversación del agente ni se ejecutan comandos de shell.",
     "Launch the desktop app and <code>npm run dev</code> at the same time and both stay real-time. Each server records its <code>{port, pid, startedAt, dataDir, claudeHome}</code> in a local <code>.agent-dashboard.json</code> registry. When either <code>CLAUDE_HOME</code> or <code>CLAUDE_CONFIG_DIR</code> relocates the Claude home, that registry stays in machine-local app data. The hook handler sends events only to live servers whose canonical Claude home matches the hook process, and stale entries are removed using local PID checks.":

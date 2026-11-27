@@ -85,6 +85,7 @@
 - [概述](#概述)
 - [多语言支持（i18n）](#多语言支持i18n)
 - [功能特性](#功能特性)
+- [OpenMaus Workbench](#openmaus-workbench)
 - [快速开始](#快速开始)
 - [工作原理](#工作原理)
 - [配置](#配置)
@@ -314,6 +315,7 @@ Dashboard 覆盖完整的本地 Agent 生命周期。详细运行契约仍见相
 | --- | --- |
 | **任务进度** | 汇总 Claude 任务工具、旧版 `TodoWrite` 与 Codex `update_plan` 的按归属进度。卡片和表格行显示紧凑预览；会话详情增加状态分段、当前工作、归属信息和每页 10 行的分页。新的顶层工作会清除陈旧的未完成状态，已完成历史仍保留。 |
 | **Dashboard** | 持久化的 **Monitor** 和 **Health** 标签页汇总 Agent 总量、活跃层级、最近活动、加权的成功率/缓存/错误/堆内存健康度，以及存储、工具、模型、Subagent 效能和压缩指标。Health 每 5 秒从 `/api/settings/info` 和 `/api/workflows` 刷新。 |
+| **OpenMaus 工作台** | 在 `/workbench` 同时查看 OpenMaus Agent 和事件、跨会话长期问题、精确事件证据，以及可选的增量语义回顾。 |
 | **Kanban 看板** | Agent 列覆盖 Working、Waiting、Completed 和 Error，会话列另含 Active 和 Abandoned。卡片每次显示 10 张，仅订阅当前 WebSocket 视图，保留完整标题，并说明权限输入、回合完成、提示符空闲或中断等等待原因。 |
 | **会话** | 可搜索、可筛选、服务端分页的历史记录，费用仅按可见页计算，并包含临时的内存 Codex 启动行。提供方选择器可进一步筛选 Claude Code、Cursor 或 Codex，同时遵循引导页或 Settings 中选择的产品范围。搜索以 300 ms 防抖匹配 `id`、`name` 和 `cwd`。名称依次取显式标题、AI 标题和首条有意义的用户提示。只有导入元数据能够证明当前名称由 CCAM 管理时，Cursor 原生生成标题才会替换临时的首条提示回退名；手动名称和归属不明确的旧名称保持不变。 |
 | **会话详情** | 实时统计、当前工作、工具用量、Subagent、Token、层级、筛选后的事件时间线、`tool_use_id` 分组和工具专用渲染器。对话视图渲染排队回合、系统通知、Markdown、高亮代码和样式化工具；等待横幅显示原因和已等待时长。 |
@@ -363,6 +365,20 @@ Dashboard 覆盖完整的本地 Agent 生命周期。详细运行契约仍见相
 > **Provider 范围和主目录：** Settings 在 Claude 兼容（Claude Code + Cursor）/ Codex / Both 之间保持全局一致。Claude Code 和 Codex 主目录无需重启 Dashboard 即可编辑；Cursor 自动从 `~/.cursor` 或 `DASHBOARD_CURSOR_HOME` 发现。
 >
 > **本地安全边界：** Run Agent 接受任意已存在的绝对工作目录，并在使用前进行规范化，因此仍支持从主目录和最近项目启动。托管 Webhook Provider 必须使用 HTTPS；generic 和 n8n 目标可为本地/自托管接收端使用 HTTP，且投递从不跟随重定向。
+---
+
+## OpenMaus Workbench
+
+打开 `/workbench`，在同一页面查看实时 OpenMaus Agent、回合、工具事件和长期问题列表。页面每 5 秒刷新。问题按来源、项目和环境隔离，跨会话保留首次证据、假设、下一步与回顾历史。项目未知时按线程隔离。
+
+配置 `OPENMAUS_URL`，构建客户端，再运行 `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`。此入口提供 HTTP API 和界面，不启动原生 CLI 导入器、不安装 Hook、不监视 Provider 配置，也不写入 Hook 注册表。既有 `npm start` 入口同样支持 OpenMaus 配置。未配置 `OPENMAUS_URL` 时不启动 OpenMaus 数据源。
+
+事件预览、截断输出和采集缺口会明确显示为不完整证据。可选的 `OPENMAUS_DATA_DIR` 提供本地事件日志；`OPENMAUS_INCLUDE_NATIVE=1` 可额外导入原生记录。仅有长时间等待不足以证明卡点，会话结束也不会关闭问题。
+
+语义回顾需要 `WORKBENCH_ANALYSIS_BASE_URL` 和 `WORKBENCH_ANALYSIS_MODEL`；本地端点可不设 API Key。未配置时回顾状态为 `unconfigured`，事件保留待处理。自动回顾默认每 5 分钟运行。每轮最多消费 100 个新事件、覆盖 4 个范围，每次模型请求的回顾数据最多 48,000 字符。`pendingMore` 表示仍有积压。没有新事件就不调用模型；失败时保留处理进度。模型提出关联证据的问题和下一步，只有人工填写验证说明后才能关闭问题。
+
+[docs/WORKBENCH.md](./docs/WORKBENCH.md)
+
 ---
 
 ## 快速开始
@@ -535,6 +551,9 @@ sequenceDiagram
    - 连续项目同步组合立即扫描、防抖 `fs.watch` 与 `DASHBOARD_SESSION_SYNC_MS` 轮询，默认 30 秒。单个 mtime 缓存只重新解析新增或增长的 Transcript，并广播与 Hook 相同的会话帧。
 4. **WebSocket** 发布已提交的变更。
 5. **UI** 无需轮询即可刷新受影响视图。
+
+OpenMaus 使用独立数据路径：WebSocket 事件和可选本地日志进入工作台事件存储；`/workbench` 界面每 5 秒轮询。增量回顾将精确事件 ID 关联到长期问题，不改变执行器状态。
+
 ### Agent 状态机
 
 持久化状态:`working | waiting | completed | error`。`awaiting_input_since`
@@ -653,6 +672,18 @@ flowchart LR
 | `DASHBOARD_ENV_PATH` | 仓库 `.env` | 用于持久化 Provider 主目录覆盖值的可写 dotenv 文件；容器默认使用 `/app/config/.env`。 |
 | `CCAM_DASHBOARD_URL` | localhost 发现 | 远程 Hook 目标。非 loopback URL 需要 HTTPS 和 Hook Token。 |
 | `CCAM_HOOK_TOKEN` / `CCAM_HOOK_TOKEN_FILE` | 未设置 | Hook 客户端作为 `x-ccam-hook-token` 发送的凭据。 |
+| `DASHBOARD_DATA_DIR` | `(auto)` | 本地数据库目录；独立工作台应使用单独路径。 |
+| `OPENMAUS_URL` | `(unset)` | OpenMaus 后端 URL；未设置时禁用此数据源。 |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | OpenMaus 数据源的稳定标识。 |
+| `OPENMAUS_TOKEN` | `(empty)` | 可选的 OpenMaus 认证令牌。 |
+| `OPENMAUS_DATA_DIR` | `(empty)` | 可选的 OpenMaus 本地数据目录，用于读取事件日志。 |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | 设为 1 时额外读取本地数据目录中的原生记录。 |
+| `OPENMAUS_ENVIRONMENT` | `(empty)` | 环境范围标签，例如 simulation 或 robot。 |
+| `WORKBENCH_ANALYSIS_BASE_URL` | `(unset)` | OpenAI 兼容模型端点；语义回顾必需。 |
+| `WORKBENCH_ANALYSIS_MODEL` | `(unset)` | 模型标识；须与端点一起配置。 |
+| `WORKBENCH_ANALYSIS_API_KEY` | `(empty)` | 可选模型 API Key；本地端点可不设。 |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | 模型请求超时，单位毫秒。 |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | 自动回顾间隔，单位毫秒；0 禁用，启用时最小值 10000。 |
 
 > [!IMPORTANT]
 > 服务器默认仅绑定 loopback。LAN 访问需要 `DASHBOARD_HOST`、`DASHBOARD_TOKEN` 和匹配的 `DASHBOARD_ALLOWED_HOSTS` 值。参见 [`.env.example`](./.env.example) 和[安全策略](./.github/SECURITY.md)。
@@ -740,6 +771,7 @@ ccam help [command…] | commands [--json] | completion bash|zsh|fish | version
 | `npm run dev:client` | 仅启动 Vite 开发服务器 |
 | `npm run build` | 构建 React 客户端到 `client/dist/` |
 | `npm start` | 启动生产服务器（提供构建后的客户端） |
+| `npm run start:workbench` | 启动独立 OpenMaus 工作台，不启动原生导入器、Hook 安装、配置监视或 Hook 注册表写入 |
 | `npm run install-hooks` | 在 `~/.claude/settings.json` 中配置 Claude Code Hook |
 | `npm run seed` | 用示例数据填充数据库 |
 | `npm run import-history` | 从 `~/.claude/` 导入历史会话（启动时也会运行） |

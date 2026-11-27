@@ -455,6 +455,8 @@ The OpenAPI spec is generated from `server/openapi.js` (`createOpenApiSpec()`), 
 
 ### Core Endpoints
 
+The external-agent workbench is mounted at `/api/workbench`: overview, thread events, event lookup, issue list/detail/create/edit, evidence linking, and review status/run. It uses the standard token guard and reports validation/conflict errors as JSON. The complete payload contract is in [API Reference](../docs/API.md#openmaus-workbench).
+
 | Method  | Path                | Description                                      |
 | ------- | ------------------- | ------------------------------------------------ |
 | `GET`   | `/api/health`       | Server health check (`status`, `version`, `timestamp`) |
@@ -1615,6 +1617,26 @@ test("POST /api/hooks/event ingests hook payload", async () => {
 Everything this server exposes over JSON REST is reachable from the `ccam` CLI (`bin/ccam.js` → `cli/`, a Commander.js command tree linked by `npm run setup`). High-level commands cover monitoring (including a live `overview` and the `/ws` feed via `ccam stream`), sessions/agents/events with detail and writes, transcripts, workflows/cost, Run Agent, alerts/rules/webhooks, Claude, Cursor, and GPT pricing, provider-aware imports, remote sources, Claude/Codex config, hooks, backup restore, and administration. `ccam api <METHOD> /api/path` provides future-proof low-level coverage with `--yes` on writes and exact confirmation tokens for destructive actions. Multipart history upload is available through `ccam import upload`. It resolves the live server through the same local `.agent-dashboard.json` registry as the hook handler and supports `DASHBOARD_API_TOKEN` / `CCAM_API_TOKEN` when the API is protected. Every command accepts `--json` for machine-readable output. See [docs/CLI.md](../docs/CLI.md).
 
 ## Deployment
+
+### OpenMaus workbench instance
+
+`npm run start:workbench` serves `/workbench` with read-only OpenMaus collection and an independent issue ledger. This dedicated entry skips automatic hook installation, hook-target registration, native CLI import, provider-config watchers and the native maintenance startup sequence. It preserves the normal `npm start` path. Keep `DASHBOARD_DATA_DIR` on a persistent local directory and build the client before starting the service.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `OPENMAUS_URL` | unset | Enable an HTTP/SSE source. |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | Stable source identity across restarts. |
+| `OPENMAUS_TOKEN` | unset | Optional bearer credential, never returned by the workbench API. |
+| `OPENMAUS_DATA_DIR` | unset | Optional local retained-log directory; only events/native logs are read. |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | Set `1` to import native records in addition to runtime logs. |
+| `OPENMAUS_ENVIRONMENT` | empty | Evidence environment scope, such as `mac-mini` or `simulation`. |
+| `WORKBENCH_ANALYSIS_BASE_URL` | unset | OpenAI-compatible base URL or chat-completions endpoint. |
+| `WORKBENCH_ANALYSIS_MODEL` | unset | Model served by that endpoint; required for semantic review. |
+| `WORKBENCH_ANALYSIS_API_KEY` | unset | Optional endpoint credential. |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | Model request timeout, bounded to 1,000–120,000 ms. |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | Scheduled review interval; `0` disables, positive values must be at least 10,000 ms. |
+
+The observer persists SSE/message/file checkpoints and marks replay gaps or shortened previews. The supervisor reviews bounded event batches, validates cited event IDs and scope, and commits issue changes with their watermark. It never controls source agents or automatically resolves issues. The UI polls every five seconds; no new WebSocket message type is required. See [OpenMaus workbench](../docs/WORKBENCH.md) for setup and operation.
 
 ### Production Checklist
 

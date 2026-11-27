@@ -789,6 +789,8 @@ document.querySelectorAll(".diagram-toggle").forEach((toggle) => {
 (function () {
   const T = {
     zh: {
+      "OpenMaus Workbench": "OpenMaus 工作台",
+      "◈ Workbench": "◈ 工作台",
       "Search docs...": "搜索文档…",
       "No results found": "未找到结果",
       "Project Wiki": "项目维基",
@@ -1031,6 +1033,8 @@ document.querySelectorAll(".diagram-toggle").forEach((toggle) => {
       Workflows: "工作流",
     },
     vi: {
+      "OpenMaus Workbench": "OpenMaus Workbench",
+      "◈ Workbench": "◈ Workbench",
       "Search docs...": "Tìm tài liệu…",
       "No results found": "Không tìm thấy kết quả",
       "Project Wiki": "Wiki dự án",
@@ -1269,6 +1273,8 @@ document.querySelectorAll(".diagram-toggle").forEach((toggle) => {
       Workflows: "Quy trình",
     },
     ko: {
+      "OpenMaus Workbench": "OpenMaus 워크벤치",
+      "◈ Workbench": "◈ 워크벤치",
       "Search docs...": "문서 검색…",
       "No results found": "검색 결과 없음",
       "Project Wiki": "프로젝트 위키",
@@ -1477,6 +1483,8 @@ document.querySelectorAll(".diagram-toggle").forEach((toggle) => {
       "API endpoints": "API 엔드포인트",
     },
     es: {
+      "OpenMaus Workbench": "Workbench de OpenMaus",
+      "◈ Workbench": "◈ Workbench",
       "Search docs...": "Buscar documentación...",
       "No results found": "No se encontraron resultados",
       "Project Wiki": "Wiki del proyecto",

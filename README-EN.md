@@ -85,6 +85,7 @@ A professional dashboard to track and visualize Claude Code, Cursor, and Codex a
 - [Overview](#overview)
 - [Internationalization (i18n)](#internationalization-i18n)
 - [Features](#features)
+- [OpenMaus Workbench](#openmaus-workbench)
 - [Quick Start](#quick-start)
 - [How It Works](#how-it-works)
 - [Configuration](#configuration)
@@ -313,6 +314,7 @@ The dashboard covers the complete local agent lifecycle. Detailed operational co
 | --- | --- |
 | **Task Progress** | Owner-aware progress from Claude task tools, legacy `TodoWrite`, and Codex `update_plan`. Compact previews appear on cards and rows; Session Detail adds status segments, active work, owners, and 10-row paging. New top-level work clears stale unfinished state, while completed history remains. |
 | **Dashboard** | Persistent **Monitor** and **Health** tabs combine fleet totals, active hierarchies, recent activity, weighted success/cache/error/heap health, storage, tools, models, subagent effectiveness, and compaction metrics. Health refreshes every 5 seconds from `/api/settings/info` and `/api/workflows`. |
+| **OpenMaus Workbench** | Live OpenMaus agents and events beside persistent issues, exact event evidence, and optional incremental semantic reviews at `/workbench`. |
 | **Kanban Board** | Agent columns cover Working, Waiting, Completed, and Error; session columns add Active and Abandoned. Cards page 10 at a time, subscribe only to the active WebSocket view, preserve full titles, and explain waiting reasons such as permission input, turn completion, prompt idle, or interruption. |
 | **Sessions** | Searchable, filterable, server-paginated history with visible-page cost calculation and a temporary in-memory Codex startup row. Its provider selector narrows to Claude Code, Cursor, or Codex while respecting the product scope chosen in onboarding or Settings. Search covers `id`, `name`, and `cwd` with a 300 ms debounce. Names resolve from explicit title, AI title, then the first meaningful user prompt. Cursor replaces a temporary first-prompt fallback with the native generated title only when ingestion metadata proves CCAM owns the current name; manual and ambiguous legacy names remain unchanged. |
 | **Session Detail** | Live stats, active work, tool usage, subagents, tokens, hierarchy, filtered event timelines, `tool_use_id` grouping, and tool-specific renderers. Conversation view renders queued turns, system notices, Markdown, highlighted code, and styled tools; waiting banners show the reason and elapsed time. |
@@ -362,6 +364,20 @@ The dashboard covers the complete local agent lifecycle. Detailed operational co
 > **Provider scope and homes:** Settings keeps the Claude-compatible (Claude Code + Cursor) / Codex / Both choice globally consistent. Claude Code and Codex homes remain editable without restarting the dashboard; Cursor is discovered automatically from `~/.cursor` or `DASHBOARD_CURSOR_HOME`.
 >
 > **Local safety boundaries:** Run Agent accepts any existing absolute working directory and canonicalizes it before use, so home and recent-project launches remain supported. Hosted webhook providers require HTTPS; generic and n8n targets may use HTTP for local/self-hosted receivers, and delivery never follows redirects.
+
+---
+
+## OpenMaus Workbench
+
+Open `/workbench` for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.
+
+Set `OPENMAUS_URL`, build the client, then run `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing `npm start` entry also supports the OpenMaus configuration. With no `OPENMAUS_URL`, no OpenMaus source starts.
+
+Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional `OPENMAUS_DATA_DIR` supplies local event journals; `OPENMAUS_INCLUDE_NATIVE=1` additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.
+
+Semantic review requires `WORKBENCH_ANALYSIS_BASE_URL` and `WORKBENCH_ANALYSIS_MODEL`; a local endpoint may omit the API key. Otherwise the review reports `unconfigured` and keeps events pending. Automatic review defaults to every 5 minutes. Each review consumes at most 100 new events across 4 scopes, with at most 48,000 characters of review data per model request. `pendingMore` indicates a remaining backlog. No new events means no model call; failures preserve the checkpoint. The model proposes evidence-linked issues and next steps. Only a person can resolve an issue, with a verification note.
+
+[docs/WORKBENCH.md](./docs/WORKBENCH.md)
 
 ---
 
@@ -531,6 +547,9 @@ sequenceDiagram
 4. **WebSocket** publishes the committed change.
 5. **The UI** refreshes the affected views without polling.
 
+The OpenMaus path is separate: WebSocket events and optional local journals feed the workbench event store; the `/workbench` UI polls every 5 seconds. Incremental reviews attach exact event IDs to persistent issues without changing the executor state.
+
+
 ### Agent State Machine
 
 Persisted statuses: `working | waiting | completed | error`. The
@@ -651,6 +670,18 @@ flowchart LR
 | `DASHBOARD_ENV_PATH` | repo `.env` | Writable dotenv file used to persist provider-home overrides; containers default to `/app/config/.env`. |
 | `CCAM_DASHBOARD_URL` | localhost discovery | Remote hook destination. Non-loopback URLs require HTTPS and a hook token. |
 | `CCAM_HOOK_TOKEN` / `CCAM_HOOK_TOKEN_FILE` | unset | Hook-client credential sent as `x-ccam-hook-token`. |
+| `DASHBOARD_DATA_DIR` | `(auto)` | Local database directory; choose a separate path for an independent workbench. |
+| `OPENMAUS_URL` | `(unset)` | OpenMaus backend URL; unset disables this source. |
+| `OPENMAUS_SOURCE_ID` | `openmaus` | Stable identifier for the OpenMaus source. |
+| `OPENMAUS_TOKEN` | `(empty)` | Optional OpenMaus authentication token. |
+| `OPENMAUS_DATA_DIR` | `(empty)` | Optional local OpenMaus data directory for event journals. |
+| `OPENMAUS_INCLUDE_NATIVE` | `0` | Opt in to native records in the local data directory with 1. |
+| `OPENMAUS_ENVIRONMENT` | `(empty)` | Environment scope label, such as simulation or robot. |
+| `WORKBENCH_ANALYSIS_BASE_URL` | `(unset)` | OpenAI-compatible model endpoint; required for semantic review. |
+| `WORKBENCH_ANALYSIS_MODEL` | `(unset)` | Model identifier; required together with the endpoint. |
+| `WORKBENCH_ANALYSIS_API_KEY` | `(empty)` | Optional model API key; local endpoints may omit it. |
+| `WORKBENCH_ANALYSIS_TIMEOUT_MS` | `60000` | Model request timeout in milliseconds. |
+| `WORKBENCH_REVIEW_INTERVAL_MS` | `300000` | Automatic review interval in milliseconds; 0 disables it, minimum enabled value 10000. |
 
 > [!IMPORTANT]
 > The server is loopback-only by default. LAN access requires `DASHBOARD_HOST`, `DASHBOARD_TOKEN`, and matching `DASHBOARD_ALLOWED_HOSTS` values. See [`.env.example`](./.env.example) and [the security policy](./.github/SECURITY.md).
@@ -740,6 +771,7 @@ If `ccam` is not on `PATH`, run `npm link` once from the repository root. See [d
 | `npm run dev:client`    | Start only the Vite dev server                             |
 | `npm run build`         | Build the React client to `client/dist/`                   |
 | `npm start`             | Start production server (serves built client)              |
+| `npm run start:workbench` | Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes |
 | `npm test`              | Run the full suite (server `node --test` + client Vitest)  |
 | `npm run verify`        | Run the whole local gate in one command: authorship-header audit, Prettier check, client typecheck, backend tests, frontend tests |
 | `npm run check:headers` | Audit that every applicable source file carries the authorship header |
