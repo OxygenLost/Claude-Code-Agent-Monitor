@@ -6,6 +6,8 @@
  */
 window.__WIKI_CONTENT_I18N = {
   zh: {
+    "With an OpenMaus source configured, <code>/kanban</code> groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.":
+      "配置 OpenMaus 数据源后，<code>/kanban</code> 按实际执行状态展示 Agent 或会话；点击卡片即可打开对应工作台时间线，无需安装本地 Hook。未配置外部数据源时保留原版 Kanban 看板。",
     "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
       "启动独立 OpenMaus 工作台，不启动原生导入器、Hook 安装、配置监视或 Hook 注册表写入",
     "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
@@ -1550,6 +1552,8 @@ window.__WIKI_CONTENT_I18N = {
       "<strong>服务端分页</strong>的表格，列出每一个已记录的会话。每一页只获取对应的数据片段，因此无论会话数量多少，成本计算都保持有界。针对 <code>id</code>、<code>name</code> 和 <code>cwd</code> 的不区分大小写搜索在服务端运行，并带有 300 ms 防抖；状态过滤器可与搜索组合以精确缩小范围。可搜索的复选框项目选择器支持选择多个目录；完整长路径仍可查看，紧凑的触发器文字让筛选栏保持易读。排序使用相同的自定义下拉模式。每一行显示会话的真实名称（从 transcript 实时同步：<code>/rename</code> 或 <code>claude -n</code> 标题，否则使用自动标题，再否则使用首条用户 prompt，并回退到短 ID）、状态徽章、agent 数量、时长、模型和预估成本。点击任意行即可深入查看完整的会话详情视图，包含对话记录和 agent 层级。",
   },
   vi: {
+    "With an OpenMaus source configured, <code>/kanban</code> groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.":
+      "Khi đã cấu hình nguồn OpenMaus, <code>/kanban</code> nhóm Agent hoặc phiên theo trạng thái thực thi được báo cáo; chọn một thẻ để mở dòng thời gian workbench tương ứng. Không cần cài hook gốc. Nếu không có nguồn bên ngoài, bảng Kanban gốc vẫn khả dụng.",
     "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
       "Khởi chạy OpenMaus workbench độc lập, không chạy trình nhập gốc, cài hook, theo dõi cấu hình hay ghi sổ đăng ký hook",
     "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
@@ -3121,6 +3125,8 @@ window.__WIKI_CONTENT_I18N = {
       "Bảng <strong>phân trang phía máy chủ</strong> liệt kê mọi phiên đã ghi. Mỗi trang chỉ lấy phần dữ liệu của mình nên việc tính chi phí luôn có giới hạn, dù có bao nhiêu phiên. Tìm kiếm không phân biệt hoa thường trên <code>id</code>, <code>name</code> và <code>cwd</code> chạy ở phía máy chủ với độ trễ chống dội 300 ms; bộ lọc trạng thái kết hợp với tìm kiếm để thu hẹp chính xác. Bộ chọn dự án dạng hộp kiểm có thể tìm kiếm hỗ trợ chọn nhiều thư mục; đường dẫn dài vẫn có thể xem đầy đủ, còn văn bản gọn trên nút giữ thanh lọc dễ đọc. Sắp xếp dùng cùng mẫu menu tùy chỉnh. Mỗi hàng hiển thị tên thật của phiên (đồng bộ trực tiếp từ bản ghi: tiêu đề <code>/rename</code> hoặc <code>claude -n</code>, nếu không thì tiêu đề tự động, nếu vẫn không có thì prompt đầu tiên của người dùng, với dự phòng là ID ngắn), huy hiệu trạng thái, số lượng agent, thời lượng, mô hình và chi phí ước tính. Nhấp vào bất kỳ hàng nào để đi sâu vào chế độ xem chi tiết đầy đủ của phiên với bản ghi hội thoại và phân cấp agent.",
   },
   ko: {
+    "With an OpenMaus source configured, <code>/kanban</code> groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.":
+      "OpenMaus 출처가 구성되면 <code>/kanban</code>에서 보고된 실행 상태별로 Agent 또는 세션을 표시하며, 카드를 선택하면 해당 Workbench 타임라인이 열립니다. 원시 Hook 설치는 필요하지 않습니다. 외부 출처가 없으면 기존 Kanban 보드를 계속 사용할 수 있습니다.",
     "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
       "원시 가져오기, Hook 설치, 설정 감시, Hook 레지스트리 기록 없이 독립 OpenMaus Workbench 시작",
     "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":
@@ -4641,6 +4647,8 @@ window.__WIKI_CONTENT_I18N = {
       "<strong>서버 페이지네이션</strong> 테이블은 기록된 모든 세션을 보여줍니다. 각 페이지는 해당 구간만 가져오므로 세션 수와 관계없이 비용 계산 범위가 제한됩니다. <code>id</code>, <code>name</code>, <code>cwd</code>에 대한 대소문자 구분 없는 검색은 300 ms 디바운스와 함께 서버 측에서 실행되며 상태 필터와 조합할 수 있습니다. 검색 가능한 체크박스 프로젝트 선택기로 여러 디렉터리를 고를 수 있고, 긴 경로는 전체를 확인할 수 있으며 간결한 트리거 텍스트가 필터 바를 읽기 쉽게 유지합니다. 정렬도 같은 맞춤 드롭다운 패턴을 사용합니다. 각 행은 세션의 실제 이름(트랜스크립트에서 실시간으로 동기화됨: <code>/rename</code> 또는 <code>claude -n</code> 제목, 없으면 자동 생성된 제목, 그마저도 없으면 첫 사용자 프롬프트, 최종적으로 짧은 ID로 대체), 상태 배지, 에이전트 수, 지속 시간, 모델, 예상 비용을 표시합니다. 행을 클릭하면 대화 트랜스크립트와 에이전트 계층 구조가 포함된 전체 세션 상세 화면으로 이동합니다.",
   },
   es: {
+    "With an OpenMaus source configured, <code>/kanban</code> groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.":
+      "Con un origen OpenMaus configurado, <code>/kanban</code> agrupa agentes o sesiones por estado de ejecución observado; al seleccionar una tarjeta se abre su cronología en el workbench. No se requiere instalar hooks nativos. Sin un origen externo, el tablero Kanban nativo sigue disponible.",
     "Start the independent OpenMaus workbench without native importers, hook setup, configuration watchers or hook registry writes":
       "Iniciar el workbench independiente de OpenMaus sin importadores nativos, instalación de hooks, vigilancia de configuración ni escritura del registro de hooks",
     "Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.":

@@ -77,6 +77,8 @@ Issues have their own lifecycle, hypotheses, next action, first-seen time, and l
 
 The page uses the authenticated `api.workbench` client under `/api/workbench`; it deliberately does not inherit native Claude/Codex provider filters. `lib/workbench.ts` defines the source, event, issue and review contracts. `WorkbenchTimeline.tsx` and `WorkbenchIssues.tsx` own the focused evidence and issue interactions.
 
+`/kanban` selects the external board when a Workbench source is configured, groups its agents and sessions by observed execution state, refreshes every five seconds, and links cards to their source/thread timeline. Native Kanban and first-run onboarding are used only when no external source is configured. Connection errors remain visible rather than triggering native setup.
+
 ### Run Agent and Agent Config
 
 `/run` deliberately opens on a provider choice, then keeps an accessible Claude Code / Codex toggle beside the live-status chip. Claude preserves the established headless and stream-json conversation experience. Codex uses the native local `codex app-server` protocol for a real interactive thread: it supports a model selected from the signed-in live catalog, its own approval policy and sandbox selection, stop, resume, follow-ups, and re-attach. WebSocket `run_stream` frames are normalized in `Run.tsx`, so both providers render messages, reasoning, command/tool activity, file changes, and status changes in the same resilient live view.
@@ -546,7 +548,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Dashboard />} />
-          <Route path="kanban" element={<KanbanBoard />} />
+          <Route path="kanban" element={<KanbanRoute />} />
           <Route path="sessions" element={<Sessions />} />
           <Route path="sessions/:id" element={<SessionDetail />} />
           <Route path="activity" element={<ActivityFeed />} />

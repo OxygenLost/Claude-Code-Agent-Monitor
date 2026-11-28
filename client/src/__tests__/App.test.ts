@@ -158,6 +158,9 @@ describe("shouldShowOnboarding", () => {
     expect(shouldShowOnboarding("/workbench")).toBe(false);
     expect(shouldShowOnboarding("/workbench/thread")).toBe(false);
     expect(shouldShowOnboarding("/workbench-other")).toBe(true);
+    expect(shouldShowOnboarding("/kanban")).toBe(false);
+    expect(shouldShowOnboarding("/kanban/")).toBe(false);
+    expect(shouldShowOnboarding("/kanban-other")).toBe(true);
   });
 
   it("shows first-run setup on dashboard routes", () => {

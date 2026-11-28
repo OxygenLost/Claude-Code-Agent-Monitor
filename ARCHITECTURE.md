@@ -940,6 +940,7 @@ The `/workbench` page combines read-only OpenMaus observations with a persistent
 | `server/workbench/index.js` | Configuration, service lifecycle, overview aggregation and scheduled reviews. |
 | `server/routes/workbench.js` | Authenticated monitor, issue and review HTTP endpoints. |
 | `server/workbench-server.js` | Dedicated deployment entry without native hook installation/registration or native importer startup. |
+| `client/src/pages/KanbanBoard.tsx` | Source-aware Kanban route; OpenMaus execution lanes link to the workbench without native hook onboarding, while native-only installations retain the original board. |
 
 ```mermaid
 flowchart TD

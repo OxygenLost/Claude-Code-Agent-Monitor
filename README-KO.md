@@ -368,6 +368,8 @@ flowchart LR
 
 ## OpenMaus Workbench
 
+OpenMaus 출처가 구성되면 `/kanban`에서 보고된 실행 상태별로 Agent 또는 세션을 표시하며, 카드를 선택하면 해당 Workbench 타임라인이 열립니다. 원시 Hook 설치는 필요하지 않습니다. 외부 출처가 없으면 기존 Kanban 보드를 계속 사용할 수 있습니다.
+
 `/workbench`에서 실시간 OpenMaus Agent, 턴, 도구 이벤트와 지속적인 문제 목록을 함께 확인합니다. 페이지는 5초마다 새로 고칩니다. 문제는 출처, 프로젝트, 환경별로 분리되며 세션이 바뀌어도 첫 근거, 가설, 다음 행동, 검토 기록을 유지합니다. 프로젝트를 알 수 없으면 스레드별로 분리합니다.
 
 `OPENMAUS_URL`을 설정하고 클라이언트를 빌드한 다음 `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`를 실행합니다. 이 진입점은 HTTP API와 UI를 제공하며 원시 CLI 가져오기, Hook 설치, Provider 설정 감시, Hook 레지스트리 기록은 시작하지 않습니다. 기존 `npm start` 진입점도 OpenMaus 설정을 지원합니다. `OPENMAUS_URL`이 없으면 OpenMaus 소스를 시작하지 않습니다.

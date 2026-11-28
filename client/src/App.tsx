@@ -231,7 +231,7 @@ import { DocumentTitle } from "./components/DocumentTitle";
 import { SplashScreen } from "./components/SplashScreen";
 import { Dashboard } from "./pages/Dashboard";
 import { Workbench } from "./pages/Workbench";
-import { KanbanBoard } from "./pages/KanbanBoard";
+import { KanbanRoute } from "./pages/KanbanBoard";
 import { Sessions } from "./pages/Sessions";
 import { SessionDetail } from "./pages/SessionDetail";
 import { ActivityFeed } from "./pages/ActivityFeed";
@@ -251,7 +251,8 @@ import type { WSMessage } from "./lib/types";
  * API reference pages are served by Express, not the React dashboard. Keep
  * this guard for a stale shell or an unsupported API URL that reaches the SPA
  * fallback: developer documentation must never be obscured by onboarding.
- * The external-source workbench is also independent of native CLI hook setup.
+ * The external-source workbench is independent of native CLI hook setup.
+ * Kanban selects its data source and owns its own native-only onboarding.
  *
  * @param pathname - Current location path.
  * @returns False for API reference and external workbench paths.
@@ -259,6 +260,8 @@ import type { WSMessage } from "./lib/types";
 export function shouldShowOnboarding(pathname: string): boolean {
   return (
     !pathname.startsWith("/api/") &&
+    pathname !== "/kanban" &&
+    pathname !== "/kanban/" &&
     pathname !== "/workbench" &&
     !pathname.startsWith("/workbench/")
   );
@@ -292,7 +295,7 @@ export default function App() {
         <Route element={<Layout wsConnected={connected} />}>
           <Route index element={<Dashboard />} />
           <Route path="workbench" element={<Workbench />} />
-          <Route path="kanban" element={<KanbanBoard />} />
+          <Route path="kanban" element={<KanbanRoute />} />
           <Route path="sessions" element={<Sessions />} />
           <Route path="sessions/:id" element={<SessionDetail />} />
           <Route path="activity" element={<ActivityFeed />} />

@@ -368,6 +368,8 @@ El panel cubre todo el ciclo de vida de los agentes locales. Los contratos opera
 
 ## OpenMaus Workbench
 
+Con un origen OpenMaus configurado, `/kanban` agrupa agentes o sesiones por estado de ejecución observado; al seleccionar una tarjeta se abre su cronología en el workbench. No se requiere instalar hooks nativos. Sin un origen externo, el tablero Kanban nativo sigue disponible.
+
 Abre `/workbench` para ver agentes, turnos y eventos de herramientas de OpenMaus en vivo junto a una lista de problemas persistentes. La página se actualiza cada 5 segundos. Los problemas conservan la primera evidencia, hipótesis, siguiente acción e historial de revisiones entre sesiones, separados por origen, proyecto y entorno. Los proyectos desconocidos se aíslan por hilo.
 
 Define `OPENMAUS_URL`, compila el cliente y ejecuta `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. Esta entrada sirve la API HTTP y la interfaz sin iniciar importadores CLI nativos, instalar hooks, vigilar la configuración de proveedores ni escribir el registro de hooks. La entrada existente `npm start` también admite la configuración de OpenMaus. Sin `OPENMAUS_URL` no se inicia ninguna fuente de OpenMaus.

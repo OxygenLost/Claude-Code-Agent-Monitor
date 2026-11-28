@@ -30,6 +30,8 @@ WORKBENCH_REVIEW_INTERVAL_MS=300000
 
 Then run `npm run start:workbench`. This entry redirects `/` to `/workbench`, observes OpenMaus through GET/SSE and optional retained logs, and writes its own database. It does not install native agent hooks, publish itself as a hook target, import unrelated CLI homes or start provider configuration watchers. The original `npm start` entry retains its existing behavior and can also use the workbench when `OPENMAUS_URL` is configured.
 
+Open `/kanban` to group the connected OpenMaus agents or sessions by their reported execution state. Selecting a card opens its workbench timeline; no native hook setup is required. Without a configured OpenMaus source, the native Kanban board and its onboarding remain available.
+
 `OPENMAUS_TOKEN` supplies source authentication when required. `WORKBENCH_ANALYSIS_API_KEY` supplies model authentication when required; a local gateway may accept an empty key. Keep either value out of git. Existing `DASHBOARD_TOKEN`, `DASHBOARD_TOKEN_FILE` and `DASHBOARD_ALLOWED_HOSTS` apply to this instance too. The loopback bind remains the default.
 
 ## Read the monitor

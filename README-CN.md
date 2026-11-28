@@ -369,6 +369,8 @@ Dashboard 覆盖完整的本地 Agent 生命周期。详细运行契约仍见相
 
 ## OpenMaus Workbench
 
+配置 OpenMaus 数据源后，`/kanban` 按实际执行状态展示 Agent 或会话；点击卡片即可打开对应工作台时间线，无需安装本地 Hook。未配置外部数据源时保留原版 Kanban 看板。
+
 打开 `/workbench`，在同一页面查看实时 OpenMaus Agent、回合、工具事件和长期问题列表。页面每 5 秒刷新。问题按来源、项目和环境隔离，跨会话保留首次证据、假设、下一步与回顾历史。项目未知时按线程隔离。
 
 配置 `OPENMAUS_URL`，构建客户端，再运行 `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`。此入口提供 HTTP API 和界面，不启动原生 CLI 导入器、不安装 Hook、不监视 Provider 配置，也不写入 Hook 注册表。既有 `npm start` 入口同样支持 OpenMaus 配置。未配置 `OPENMAUS_URL` 时不启动 OpenMaus 数据源。

@@ -238,6 +238,7 @@
  * ----------------------------------------------------------------------------- */
 
 import { useEffect, useState, useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, Columns3, ChevronDown, HelpCircle } from "lucide-react";
 import { api } from "../lib/api";
@@ -251,6 +252,9 @@ import { AgentCard } from "../components/AgentCard";
 import { SessionCard } from "../components/SessionCard";
 import { EmptyState } from "../components/EmptyState";
 import { CardSkeleton } from "../components/Skeleton";
+import { SplashScreen } from "../components/SplashScreen";
+import { workbenchDate } from "../components/workbench/WorkbenchTimeline";
+import type { WorkbenchOverview, WorkbenchRunStatus } from "../lib/workbench";
 import {
   STATUS_CONFIG,
   SESSION_STATUS_CONFIG,
@@ -294,6 +298,250 @@ const SESSION_COLUMNS: EffectiveSessionStatus[] = [
 const COLUMN_PAGE_SIZE = 10;
 /** localStorage key mirroring the last chosen board, used when the URL does not name one. */
 const VIEW_STORAGE_KEY = "kanban-board-view";
+
+const EXTERNAL_STATUSES: WorkbenchRunStatus[] = [
+  "running",
+  "waiting",
+  "idle",
+  "completed",
+  "error",
+  "unknown",
+];
+const EXTERNAL_COLORS: Record<WorkbenchRunStatus, [string, string]> = {
+  running: ["text-emerald-400", "bg-emerald-400"],
+  waiting: ["text-amber-400", "bg-amber-400"],
+  idle: ["text-gray-400", "bg-gray-400"],
+  completed: ["text-blue-400", "bg-blue-400"],
+  error: ["text-red-400", "bg-red-400"],
+  unknown: ["text-gray-500", "bg-gray-500"],
+};
+
+/** Select the external board before mounting native hook onboarding or fetching native data. */
+export function KanbanRoute() {
+  const [params] = useSearchParams();
+  const sourceId = params.get("sourceId") || undefined;
+  return <KanbanSourceRoute key={sourceId ?? ""} sourceId={sourceId} />;
+}
+
+function KanbanSourceRoute({ sourceId }: { sourceId?: string }) {
+  const { t } = useTranslation("workbench");
+  const [data, setData] = useState<WorkbenchOverview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const loadRef = useRef<() => void>(() => {});
+  const refresh = () => loadRef.current();
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    let external = false;
+    const load = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const response = await api.workbench.overview(sourceId);
+        if (active) {
+          external = Boolean(response.source);
+          setData(response);
+          setError(null);
+        }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : String(cause));
+      } finally {
+        pending = false;
+      }
+    };
+    loadRef.current = () => void load();
+    void load();
+    const timer = window.setInterval(() => {
+      if (external && !document.hidden) void load();
+    }, 5000);
+    return () => {
+      active = false;
+      loadRef.current = () => {};
+      window.clearInterval(timer);
+    };
+  }, [sourceId]);
+
+  if (!data) {
+    return (
+      <div className="min-h-[50vh] grid place-content-center gap-3 text-sm text-gray-400">
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="btn-primary" onClick={refresh}>
+              {t("retry")}
+            </button>
+          </>
+        ) : (
+          t("loading")
+        )}
+      </div>
+    );
+  }
+  if (!data.source) {
+    return (
+      <>
+        <SplashScreen />
+        <KanbanBoard />
+      </>
+    );
+  }
+  return <ExternalKanban data={data} error={error} refresh={refresh} />;
+}
+
+/** OpenMaus execution lanes use observed states, not native agent/session lifecycle mappings. */
+function ExternalKanban({
+  data,
+  error,
+  refresh,
+}: {
+  data: WorkbenchOverview;
+  error: string | null;
+  refresh: () => void;
+}) {
+  const { t } = useTranslation("kanban");
+  const [view, setView] = useUrlTab(BOARD_VIEWS, "agents", {
+    param: "view",
+    storageKey: VIEW_STORAGE_KEY,
+  });
+  const [expanded, setExpanded] = useState<Record<string, number>>({});
+  usePaletteAction("page.refresh", refresh);
+  const bots = data.bots.filter((bot) => !bot.metadata?.deleted);
+  const names = new Map(bots.map((bot) => [bot.botId, bot.name]));
+  const cards =
+    view === "agents"
+      ? bots.map((bot) => ({
+          key: bot.botId,
+          botId: bot.botId,
+          threadId: bot.threadId,
+          status: bot.status,
+          title: bot.name,
+          subtitle: bot.threadTitle,
+          provider: bot.provider,
+          tool: bot.currentTool,
+          summary: bot.summary,
+          at: bot.lastEventAt,
+        }))
+      : (data.threads ?? []).map((thread) => ({
+          key: thread.threadId,
+          botId: thread.botId,
+          threadId: thread.threadId,
+          status: thread.status,
+          title: thread.title,
+          subtitle: names.get(thread.botId),
+          provider: thread.provider,
+          tool: thread.currentTool,
+          summary: thread.summary,
+          at: thread.lastEventAt,
+        }));
+  const source = data.source!;
+  return (
+    <div className="animate-fade-in">
+      <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-accent/15 flex items-center justify-center flex-shrink-0">
+            <Columns3 className="w-4.5 h-4.5 text-accent" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-gray-100">{t("title")}</h1>
+            <p className="text-xs text-gray-400">
+              {source.name} ·{" "}
+              {t(view === "agents" ? "agentCount" : "sessionCount", { count: cards.length })}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`text-xs ${source.health === "connected" ? "text-emerald-400" : "text-amber-400"}`}
+          >
+            {t(`workbench:health.${source.health}`)}
+          </span>
+          <ViewToggle
+            view={view}
+            onChange={(next) => {
+              setView(next);
+              setExpanded({});
+            }}
+          />
+          <button onClick={refresh} className="btn-ghost">
+            <RefreshCw className="w-4 h-4" /> {t("common:refresh")}
+          </button>
+          <Link
+            to={`/workbench?${new URLSearchParams({ sourceId: source.id })}`}
+            className="btn-ghost"
+          >
+            {t("workbench:title")}
+          </Link>
+        </div>
+      </header>
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-amber-300">
+          {t("workbench:refreshFailed")} {error}
+        </p>
+      )}
+      <div className="flex gap-3 min-h-[600px] overflow-x-auto pb-4">
+        {EXTERNAL_STATUSES.filter(
+          (status) => status !== "unknown" || cards.some((card) => card.status === status)
+        ).map((status) => {
+          const items = cards
+            .filter((card) => card.status === status)
+            .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+          const limit = expanded[status] || COLUMN_PAGE_SIZE;
+          const [color, dot] = EXTERNAL_COLORS[status];
+          return (
+            <Column
+              key={status}
+              compact
+              labelKey={`workbench:run.${status}`}
+              color={color}
+              dotClass={dot}
+              pulse={status === "running"}
+              count={items.length}
+              emptyLabel={t(view === "agents" ? "noAgentsInColumn" : "noSessionsInColumn")}
+              remaining={Math.max(0, items.length - limit)}
+              onShowMore={() =>
+                setExpanded((previous) => ({ ...previous, [status]: limit + COLUMN_PAGE_SIZE }))
+              }
+            >
+              {items.slice(0, limit).map((card) => {
+                const query = new URLSearchParams({ sourceId: source.id });
+                if (card.botId) query.set("bot", card.botId);
+                if (card.threadId) query.set("thread", card.threadId);
+                return (
+                  <Link
+                    key={card.key}
+                    to={`/workbench?${query}`}
+                    className="block min-w-0 rounded-lg border border-border bg-surface-2 p-3 hover:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+                  >
+                    <div className="text-sm font-medium text-gray-100 break-words line-clamp-2">
+                      {card.title}
+                    </div>
+                    {card.subtitle && (
+                      <p className="mt-1 text-xs text-gray-400 line-clamp-2">{card.subtitle}</p>
+                    )}
+                    {card.tool && (
+                      <p className="mt-2 text-xs text-accent font-mono truncate" title={card.tool}>
+                        {card.tool}
+                      </p>
+                    )}
+                    {card.summary && (
+                      <p className="mt-2 text-xs text-gray-400 line-clamp-2 break-words">
+                        {card.summary}
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap justify-between gap-1 text-[11px] text-gray-500">
+                      <span className="truncate max-w-full">{card.provider}</span>
+                      <span>{workbenchDate(card.at)}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </Column>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Agent Board page (`/kanban`): a Kanban view of agents or sessions by status, chosen with a toggle
@@ -654,6 +902,8 @@ function ViewToggle({ view, onChange }: ViewToggleProps) {
 
 /** Props for {@link Column}. */
 interface ColumnProps {
+  /** Fit external execution lanes into a denser, responsive board. */
+  compact?: boolean;
   /** Translation key of the column title. */
   labelKey: string;
   /** Accent color class for the column header. */
@@ -682,6 +932,7 @@ interface ColumnProps {
  * cards, an empty message, and a "show more" button when more cards remain.
  */
 function Column({
+  compact = false,
   labelKey,
   color,
   dotClass,
@@ -698,7 +949,9 @@ function Column({
   const hasChildren = childrenArray.length > 0;
 
   return (
-    <div className="bg-surface-1 rounded-xl border border-border p-3 flex flex-col flex-shrink-0 w-72">
+    <div
+      className={`bg-surface-1 rounded-xl border border-border p-3 flex flex-col flex-shrink-0 ${compact ? "min-w-[210px] w-[210px] flex-1" : "w-72"}`}
+    >
       <div className="flex items-center gap-2 mb-4 px-1">
         <span className={`w-2 h-2 rounded-full ${dotClass} ${pulse ? "animate-pulse-dot" : ""}`} />
         <span className={`text-xs font-semibold uppercase tracking-wider ${color}`}>

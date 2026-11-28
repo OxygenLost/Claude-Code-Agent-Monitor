@@ -369,6 +369,8 @@ The dashboard covers the complete local agent lifecycle. Detailed operational co
 
 ## OpenMaus Workbench
 
+With an OpenMaus source configured, `/kanban` groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.
+
 Open `/workbench` for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.
 
 Set `OPENMAUS_URL`, build the client, then run `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing `npm start` entry also supports the OpenMaus configuration. With no `OPENMAUS_URL`, no OpenMaus source starts.

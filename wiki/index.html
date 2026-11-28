@@ -2024,6 +2024,7 @@ npm run mcp:start:repl         # interactive CLI with tab completion</code></pre
         <section id="openmaus-workbench">
           <div class="section-label">◈ Workbench</div>
           <h2>OpenMaus Workbench</h2>
+          <p>With an OpenMaus source configured, <code>/kanban</code> groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.</p>
           <p>Open <code>/workbench</code> for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.</p>
           <p>Set <code>OPENMAUS_URL</code>, build the client, then run <code>DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench</code>. This entry serves the HTTP API and UI without starting native CLI importers, installing hooks, watching provider configuration or writing the hook registry. The existing <code>npm start</code> entry also supports the OpenMaus configuration. With no <code>OPENMAUS_URL</code>, no OpenMaus source starts.</p>
           <p>Event previews, truncated output and collection gaps remain visible as incomplete evidence. Optional <code>OPENMAUS_DATA_DIR</code> supplies local event journals; <code>OPENMAUS_INCLUDE_NATIVE=1</code> additionally imports native records. A long wait alone does not establish a blocker, and a finished session does not resolve an issue.</p>
@@ -7350,7 +7351,7 @@ npm run install-hooks</code></pre>
     <!-- Body-content translations — must load before script.js so the
          i18n engine sees window.__WIKI_CONTENT_I18N. Both are deferred, so they
          run in document order. -->
-    <script src="i18n-content.js?v=127" defer></script>
+    <script src="i18n-content.js?v=128" defer></script>
     <script src="script.js?v=60" defer></script>
     <script>
       (function () {

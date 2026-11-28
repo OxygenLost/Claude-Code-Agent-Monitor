@@ -369,6 +369,8 @@ Dashboard bao quát toàn bộ vòng đời Agent cục bộ. Các hợp đồng
 
 ## OpenMaus Workbench
 
+Khi đã cấu hình nguồn OpenMaus, `/kanban` nhóm Agent hoặc phiên theo trạng thái thực thi được báo cáo; chọn một thẻ để mở dòng thời gian workbench tương ứng. Không cần cài hook gốc. Nếu không có nguồn bên ngoài, bảng Kanban gốc vẫn khả dụng.
+
 Mở `/workbench` để xem Agent, lượt và sự kiện công cụ OpenMaus trực tiếp bên cạnh danh sách vấn đề lưu bền. Trang làm mới mỗi 5 giây. Vấn đề giữ bằng chứng đầu tiên, giả thuyết, bước tiếp theo và lịch sử đánh giá qua các phiên, tách theo nguồn, dự án và môi trường. Dự án chưa xác định được tách theo luồng.
 
 Đặt `OPENMAUS_URL`, build client rồi chạy `DASHBOARD_DATA_DIR=./data-workbench npm run start:workbench`. Điểm khởi chạy này phục vụ HTTP API và giao diện mà không chạy trình nhập CLI gốc, cài hook, theo dõi cấu hình nhà cung cấp hay ghi sổ đăng ký hook. Điểm khởi chạy `npm start` hiện có cũng hỗ trợ cấu hình OpenMaus. Không đặt `OPENMAUS_URL` thì nguồn OpenMaus không khởi chạy.
