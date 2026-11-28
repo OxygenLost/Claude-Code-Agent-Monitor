@@ -927,7 +927,7 @@ See [docs/I18N.md](docs/I18N.md) for resource strategy, key naming conventions, 
 
 ## External-agent workbench
 
-The `/workbench` page combines read-only OpenMaus observations with a persistent issue lifecycle. It polls `/api/workbench` every five seconds. Source execution states and issue states are separate: an observed turn ending does not close an issue.
+The `/workbench` page combines read-only OpenMaus observations with a persistent issue lifecycle. It polls `/api/workbench` every five seconds. Work timelines and semantic reviews exclude streaming fragments and provider bookkeeping without deleting retained evidence; the thread-events API without `view=work` still returns the archive. Source execution states and issue states are separate: an observed turn ending does not close an issue.
 
 | Module | Responsibility |
 | --- | --- |

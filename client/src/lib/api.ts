@@ -965,6 +965,7 @@ export const api = {
       const qs = new URLSearchParams({
         sourceId: params.sourceId,
         limit: String(params.limit ?? 50),
+        view: "work",
       });
       if (params.cursor) qs.set("cursor", params.cursor);
       return request<WorkbenchEventPage>(

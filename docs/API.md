@@ -1572,7 +1572,7 @@ Spawned `claude` processes fire the dashboard's hooks like any other CLI session
 
 ### OpenMaus Workbench
 
-The workbench uses `/api/workbench` and the normal dashboard authentication middleware. Its UI polls every five seconds; it does not introduce another WebSocket message type. Source collection is read-only. Issue writes affect only the dashboard database.
+The workbench uses `/api/workbench` and the normal dashboard authentication middleware. Its UI polls every five seconds; it does not introduce another WebSocket message type. Source collection is read-only. Issue writes affect only the dashboard database. Overview activity and semantic review use work events, excluding streaming fragments and provider bookkeeping. Thread timelines support `view=work` for the same filter; omitting it preserves the complete retained archive. Individual evidence IDs remain retrievable in either view.
 
 | Method | Path | Result |
 | --- | --- | --- |

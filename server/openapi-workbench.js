@@ -145,7 +145,7 @@ module.exports = {
   paths: {
     "/api/workbench/overview": {
       get: endpoint(
-        "Source health, bots, threads, open issues and recent events",
+        "Source health, bots, threads, open issues and recent work events",
         { type: "object" },
         { parameters: [sourceQuery] }
       ),
@@ -170,6 +170,13 @@ module.exports = {
               schema: { type: "integer", default: 100, minimum: 1, maximum: 500 },
             },
             { name: "cursor", in: "query", schema: string },
+            {
+              name: "view",
+              in: "query",
+              schema: { type: "string", enum: ["work"] },
+              description:
+                "Omit streaming fragments and bookkeeping; omit this parameter to read the full archive.",
+            },
           ],
         }
       ),

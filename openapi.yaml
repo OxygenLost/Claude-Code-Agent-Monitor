@@ -11867,7 +11867,7 @@ paths:
     get:
       tags:
         - Workbench
-      summary: Source health, bots, threads, open issues and recent events
+      summary: Source health, bots, threads, open issues and recent work events
       responses:
         '200':
           description: Success
@@ -11947,6 +11947,13 @@ paths:
           in: query
           schema:
             type: string
+        - name: view
+          in: query
+          schema:
+            type: string
+            enum:
+              - work
+          description: Omit streaming fragments and bookkeeping; omit this parameter to read the full archive.
   /api/workbench/events/{id}:
     get:
       tags:

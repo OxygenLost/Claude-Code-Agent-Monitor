@@ -53,6 +53,30 @@ test("source identity is idempotent, independent across sources and paginates by
   assert.equal(store.overviewStats().events, 4);
 });
 
+test("work pagination skips streaming noise without deleting archived evidence", (t) => {
+  const store = fixture(t);
+  const start = store.ingestEvent(event("start", { type: "item.started", toolName: "Bash" })).event;
+  const raw = store.ingestEvent(event("raw", { type: "native.record" })).event;
+  store.ingestEvent(event("delta", { type: "content.delta" }));
+  store.ingestEvent(event("usage", { type: "thread.token-usage.updated" }));
+  store.ingestEvent(event("update", { type: "item.updated" }));
+  const end = store.ingestEvent(event("end", { type: "item.completed", ok: false })).event;
+  const first = store.listEvents({ sourceId: "a", workOnly: true, order: "asc", limit: 1 });
+  assert.deepEqual(
+    first.items.map((e) => e.id),
+    [start.id]
+  );
+  assert.equal(first.hasMore, true);
+  assert.deepEqual(
+    store
+      .listEvents({ sourceId: "a", workOnly: true, order: "asc", cursor: first.nextCursor })
+      .items.map((e) => e.id),
+    [end.id]
+  );
+  assert.equal(store.listEvents({ sourceId: "a" }).items.length, 6);
+  assert.equal(store.getEvent(raw.id).type, "native.record");
+});
+
 test("old history and a slow snapshot cannot replace a newer live state", (t) => {
   const store = fixture(t);
   store.upsertThread({ sourceId: "a", threadId: "t", status: "idle", observedAt: 10 });

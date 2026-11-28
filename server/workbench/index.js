@@ -125,7 +125,7 @@ function createWorkbenchService({
         waiting: bots.filter((b) => b.status === "waiting").length,
         openIssues,
       },
-      activity: eventStore.listEvents({ sourceId, limit: 80 }).items,
+      activity: eventStore.listEvents({ sourceId, limit: 80, workOnly: true }).items,
       review: reviewStatus(sourceId),
       updatedAt: new Date().toISOString(),
     };

@@ -461,6 +461,13 @@ function createEventStore(db) {
       clauses.push("id > ?");
       params.push(Number(options.afterId));
     }
+    // Work views and semantic review need durable work evidence, not streaming
+    // fragments or provider bookkeeping. The unfiltered archive remains intact.
+    if (table === "wb_events" && options.workOnly) {
+      clauses.push(
+        "(type NOT IN ('native.record','content.delta','thread.token-usage.updated','session.model-variants','item.updated') OR tool_name IS NOT NULL OR ok=0)"
+      );
+    }
     const rows = db
       .prepare(
         `SELECT * FROM ${table}${clauses.length ? " WHERE " + clauses.join(" AND ") : ""}

@@ -128,6 +128,7 @@ function createSupervisor({
         afterId: before.watermark,
         order: "asc",
         limit: batchLimit,
+        workOnly: true,
       });
       const available = page.items || [];
       let selected = selectBoundedEvents(available, { maxEvents: batchLimit, maxInputChars });

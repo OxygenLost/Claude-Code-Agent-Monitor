@@ -36,6 +36,7 @@ Then run `npm run start:workbench`. This entry redirects `/` to `/workbench`, ob
 
 - Bot and thread states come from OpenMaus lifecycle events and snapshots. Semantic analysis does not change whether a run is working, waiting or complete.
 - Select a bot and thread, then expand an event to inspect its input, output and source record. Evidence links use the dashboard's stable event IDs.
+- The overview and thread timeline focus on work evidence, not token-level fragments, native diagnostic records or provider bookkeeping. The full retained archive remains available through the thread-events API without `view=work`.
 - Pause refresh while reading. This pauses the view; collection continues in the background.
 - A connection marked healthy says the source is reachable. It does not mean every historical event is available.
 
@@ -53,7 +54,7 @@ For a TF receive-delay investigation, the ledger can retain the first stale-TF o
 
 The review button analyzes one bounded incremental batch. Scheduled review defaults to every five minutes when both source and model are configured. Set `WORKBENCH_REVIEW_INTERVAL_MS=0` for manual review only; positive intervals have a minimum of 10,000 ms. `WORKBENCH_ANALYSIS_TIMEOUT_MS` defaults to 60,000 ms and is bounded to 1,000–120,000 ms.
 
-Each batch consumes at most 100 events and four project/environment scopes. Each model request is bounded to 48,000 input characters, including existing issue context. The review watermark records the last committed event. `pendingMore` means more history remains; one successful review does not imply that the entire history was examined. No new events means no model call. Without a model configuration, the UI reports that semantic review is unconfigured and keeps the watermark unchanged.
+Each batch consumes at most 100 work events and four project/environment scopes. Streaming fragments and diagnostic bookkeeping are not submitted for review. Each model request is bounded to 48,000 input characters, including existing issue context. The review watermark records the last committed work event. `pendingMore` means more work evidence remains; one successful review does not imply that the entire history was examined. No new work events means no model call. Without a model configuration, the UI reports that semantic review is unconfigured and keeps the watermark unchanged.
 
 The analyzer receives evidence as untrusted data. It proposes issue updates and investigation hints, with references to real input events. Unknown references, mismatched scopes, invalid responses and conflicting manual edits reject the batch. Issue updates and the watermark commit together. Failed or interrupted review can be retried; it never resolves issues or sends instructions to source agents.
 

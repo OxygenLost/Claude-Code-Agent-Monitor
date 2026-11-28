@@ -67,7 +67,15 @@ function createWorkbenchRouter(service) {
         error.status = 400;
         throw error;
       }
-      res.json(eventStore.listEvents({ sourceId: id, threadId: req.params.id, limit, cursor }));
+      res.json(
+        eventStore.listEvents({
+          sourceId: id,
+          threadId: req.params.id,
+          limit,
+          cursor,
+          workOnly: req.query.view === "work",
+        })
+      );
     })
   );
   router.get(

@@ -455,7 +455,7 @@ The OpenAPI spec is generated from `server/openapi.js` (`createOpenApiSpec()`), 
 
 ### Core Endpoints
 
-The external-agent workbench is mounted at `/api/workbench`: overview, thread events, event lookup, issue list/detail/create/edit, evidence linking, and review status/run. It uses the standard token guard and reports validation/conflict errors as JSON. The complete payload contract is in [API Reference](../docs/API.md#openmaus-workbench).
+The external-agent workbench is mounted at `/api/workbench`: overview, thread events, event lookup, issue list/detail/create/edit, evidence linking, and review status/run. The overview and reviewer focus on work events; thread events accept `view=work` while retaining the unfiltered default. It uses the standard token guard and reports validation/conflict errors as JSON. The complete payload contract is in [API Reference](../docs/API.md#openmaus-workbench).
 
 | Method  | Path                | Description                                      |
 | ------- | ------------------- | ------------------------------------------------ |
