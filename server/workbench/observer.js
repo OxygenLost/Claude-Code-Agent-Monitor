@@ -162,6 +162,19 @@ function createOpenMausObserver({
     if (result.inserted) notify("event", { event: result.event });
     return result;
   }
+  function saveRuntime(value, threadId, options, extra) {
+    // Source journals already retain incremental transport frames. Avoid
+    // duplicating them into SQLite; preserve tools, failures and lifecycle events.
+    if (
+      value?.ok !== false &&
+      (["content.delta", "thread.token-usage.updated", "session.model-variants"].includes(
+        value?.type
+      ) ||
+        (value?.type === "item.updated" && value.itemType !== "tool"))
+    )
+      return null;
+    return save(runtimeEvent(value, context(threadId, extra)), options);
+  }
   function gap(detail) {
     const result = store.markGap(sourceId, detail);
     if (result.inserted) notify("event", { event: result.event });
@@ -326,7 +339,7 @@ function createOpenMausObserver({
       idParts.slice(0, -1).join(":") === boundaryParts.slice(0, -1).join(":") &&
       Number(idParts.at(-1)) <= Number(boundaryParts.at(-1));
     if (frame.kind === "runtime")
-      save(runtimeEvent(frame.event, context(frame.event?.threadId)), {
+      saveRuntime(frame.event, frame.event?.threadId, {
         live: !replayed,
         observedAt,
       });
@@ -449,7 +462,7 @@ function createOpenMausObserver({
     for (const entry of entries) {
       if (entry.kind === "runtime") {
         runtimeCount++;
-        save(runtimeEvent(entry.data, context(thread.threadId)));
+        saveRuntime(entry.data, thread.threadId);
       } else if (entry.kind === "native") {
         if (includeNative) save(nativeEvent(entry.data, context(thread.threadId)));
       }
@@ -526,8 +539,9 @@ function createOpenMausObserver({
           return;
         }
         if (kind === "native") learnNativeProject(value, threadId);
-        const ctx = context(threadId, { sourceRef: { path: filePath, offset: lineOffset } });
-        save(kind === "events" ? runtimeEvent(value, ctx) : nativeEvent(value, ctx));
+        const extra = { sourceRef: { path: filePath, offset: lineOffset } };
+        if (kind === "events") saveRuntime(value, threadId, undefined, extra);
+        else save(nativeEvent(value, context(threadId, extra)));
       };
       while (position < end && !signal.aborted) {
         const chunk = Buffer.alloc(Math.min(256 * 1024, end - position));

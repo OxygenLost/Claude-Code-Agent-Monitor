@@ -36,7 +36,7 @@ Then run `npm run start:workbench`. This entry redirects `/` to `/workbench`, ob
 
 - Bot and thread states come from OpenMaus lifecycle events and snapshots. Semantic analysis does not change whether a run is working, waiting or complete.
 - Select a bot and thread, then expand an event to inspect its input, output and source record. Evidence links use the dashboard's stable event IDs.
-- The overview and thread timeline focus on work evidence, not token-level fragments, native diagnostic records or provider bookkeeping. The full retained archive remains available through the thread-events API without `view=work`.
+- The overview and thread timeline focus on work evidence, not token-level fragments, native diagnostic records or provider bookkeeping. Collection does not duplicate streaming text deltas, non-tool incremental updates or provider bookkeeping into SQLite; the original source journals are untouched. The full previously retained archive remains available through the thread-events API without `view=work`.
 - Pause refresh while reading. This pauses the view; collection continues in the background.
 - A connection marked healthy says the source is reachable. It does not mean every historical event is available.
 

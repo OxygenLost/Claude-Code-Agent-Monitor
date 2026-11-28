@@ -128,6 +128,46 @@ async function harness(t, options = {}) {
   };
 }
 
+test("runtime collection skips transport fragments but persists tool evidence and replay cursor", async (t) => {
+  const h = await harness(t, {
+    events: {
+      entries: [
+        { kind: "runtime", data: runtime("noise", "content.delta") },
+        {
+          kind: "runtime",
+          data: runtime("start", "item.started", {
+            itemType: "tool",
+            itemId: "i",
+            title: "Bash",
+            input: "true",
+          }),
+        },
+      ],
+      total: { runtime: 2, native: 0 },
+    },
+  });
+  h.observer.start();
+  await until(() => h.store.getEventByIdentity("openmaus", "start"));
+  assert.equal(h.store.getEventByIdentity("openmaus", "noise"), null);
+  h.frame({ kind: "runtime", event: runtime("delta", "thread.token-usage.updated") }, "stream:1");
+  h.frame(
+    {
+      kind: "runtime",
+      event: runtime("end", "item.completed", {
+        itemType: "tool",
+        itemId: "i",
+        ok: true,
+        output: "done",
+      }),
+    },
+    "stream:2"
+  );
+  await until(() => h.store.getSource("openmaus").cursor === "stream:2");
+  assert.equal(h.store.getEventByIdentity("openmaus", "delta"), null);
+  assert.equal(h.store.getEventByIdentity("openmaus", "end").output, "done");
+  assert.notEqual(h.store.getSource("openmaus").coverage, "gap");
+});
+
 test("HTTP history pagination and clipped detail recovery are idempotent and only use GET", async (t) => {
   const msg = (id, n) => ({ id, at: 1795176000000 + n, role: "bot", kind: "text", text: id });
   const h = await harness(t, {
