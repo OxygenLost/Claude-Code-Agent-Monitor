@@ -158,13 +158,13 @@ const APP_SUFFIX = "Claude Code Agent Monitor";
  * Update the browser tab title while this component is mounted.
  * @param title Page-specific title segment (without the app suffix), or null to skip.
  */
-export function useDocumentTitle(title: string | null | undefined): void {
+export function useDocumentTitle(title: string | null | undefined, suffix = APP_SUFFIX): void {
   useEffect(() => {
     if (!title) return;
     const previous = document.title;
-    document.title = `${title} · ${APP_SUFFIX}`;
+    document.title = `${title} · ${suffix}`;
     return () => {
       document.title = previous;
     };
-  }, [title]);
+  }, [title, suffix]);
 }

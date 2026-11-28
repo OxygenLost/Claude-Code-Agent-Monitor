@@ -293,6 +293,8 @@ import { useTranslation } from "react-i18next";
 import { CornerDownLeft, FolderOpen, Search, type LucideIcon } from "lucide-react";
 import { api } from "../lib/api";
 import type { Session } from "../lib/types";
+import type { WorkbenchThread } from "../lib/workbench";
+import { WORKBENCH_NAV } from "../lib/workbenchNavigation";
 import { fuzzyMatchFields, highlightSegments } from "../lib/fuzzy";
 import {
   buildPaletteCommands,
@@ -375,7 +377,7 @@ function writeNotificationsEnabled(enabled: boolean): void {
  * Global command palette. Mounted once by {@link Layout}; renders nothing until
  * opened with Cmd/Ctrl+K.
  */
-export function CommandPalette() {
+export function CommandPalette({ workbenchOnly = false }: { workbenchOnly?: boolean } = {}) {
   const { t, i18n } = useTranslation([
     "nav",
     "settings",
@@ -403,6 +405,10 @@ export function CommandPalette() {
     sessions: [],
   });
   const [searching, setSearching] = useState(false);
+  const [externalResults, setExternalResults] = useState<{
+    term: string;
+    threads: WorkbenchThread[];
+  }>({ term: "", threads: [] });
   const [recentIds, setRecentIds] = useState<string[]>([]);
   // Preference state is mirrored here so toggle rows can show live on/off pills
   // and flip on the first press rather than the second.
@@ -466,6 +472,7 @@ export function CommandPalette() {
     setQuery("");
     setActiveIndex(0);
     setSessionResults({ term: "", sessions: [] });
+    setExternalResults({ term: "", threads: [] });
     setRecentIds(loadRecentCommands());
     setSoundEnabledState(getSoundPrefs().enabled);
     setTabbyEnabledState(tabbyPrefs.getEnabled());
@@ -506,6 +513,31 @@ export function CommandPalette() {
     let cancelled = false;
     setSearching(true);
     const timer = window.setTimeout(() => {
+      if (workbenchOnly) {
+        api.workbench
+          .overview()
+          .then((result) => {
+            if (cancelled) return;
+            const q = term.toLowerCase();
+            setExternalResults({
+              term,
+              threads: (result.threads ?? [])
+                .filter((thread) =>
+                  [thread.title, thread.threadId, thread.provider].some((value) =>
+                    value?.toLowerCase().includes(q)
+                  )
+                )
+                .slice(0, SESSION_RESULT_LIMIT),
+            });
+          })
+          .catch(() => {
+            if (!cancelled) setExternalResults({ term, threads: [] });
+          })
+          .finally(() => {
+            if (!cancelled) setSearching(false);
+          });
+        return;
+      }
       api.sessions
         .list({ q: term, limit: SESSION_RESULT_LIMIT, sort_by: "started_at", sort_desc: true })
         .then((res) => {
@@ -526,12 +558,12 @@ export function CommandPalette() {
       window.clearTimeout(timer);
       setSearching(false);
     };
-  }, [open, term]);
+  }, [open, term, workbenchOnly]);
 
   // Facets for the project and machine groups. Failure is silent: those two
   // groups simply stay empty, exactly like the session group does.
   useEffect(() => {
-    if (!open) return;
+    if (!open || workbenchOnly) return;
     let cancelled = false;
     // Wrapped in an async IIFE so a *synchronous* throw degrades the same way a
     // rejection does. These two groups are a bonus; nothing about them is worth
@@ -560,12 +592,12 @@ export function CommandPalette() {
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, workbenchOnly]);
 
   // ── Catalog ───────────────────────────────────────────────────────────────
   const commands = useMemo(() => {
     if (!open) return [];
-    return buildPaletteCommands({
+    const catalog = buildPaletteCommands({
       t: (key, options) => t(key, options ?? {}) as string,
       navigate: (to) => {
         close();
@@ -661,6 +693,36 @@ export function CommandPalette() {
         navigate(1);
       },
     });
+    if (!workbenchOnly) return catalog;
+    return [
+      ...WORKBENCH_NAV.map(
+        (page): PaletteCommand => ({
+          id: `page:${page.to}`,
+          label: t(page.key),
+          detail: page.to,
+          keywords: [page.to],
+          group: "pages",
+          icon: page.icon,
+          run: () => {
+            close();
+            navigate(page.to);
+          },
+        })
+      ),
+      ...catalog.filter(
+        (command) =>
+          command.id.startsWith("page-action:") ||
+          command.id.startsWith("action:language:") ||
+          [
+            "action:copy-link",
+            "action:back",
+            "action:forward",
+            "action:clear-recents",
+            "view:kanban:agents",
+            "view:kanban:sessions",
+          ].includes(command.id)
+      ),
+    ];
   }, [
     open,
     t,
@@ -679,6 +741,7 @@ export function CommandPalette() {
     notificationsEnabled,
     soundVolume,
     tabbyMuted,
+    workbenchOnly,
   ]);
 
   /**
@@ -705,7 +768,23 @@ export function CommandPalette() {
       },
     }));
 
-    const pool = [...commands, ...sessionItems];
+    const externalItems: PaletteCommand[] = (
+      externalResults.term === term ? externalResults.threads : []
+    ).map((thread) => ({
+      id: `external:${thread.sourceId}:${thread.threadId}`,
+      label: thread.title || thread.threadId,
+      detail: thread.provider,
+      keywords: [thread.threadId],
+      group: "sessions",
+      icon: FolderOpen,
+      run: () => {
+        close();
+        navigate(
+          `/workbench?${new URLSearchParams({ sourceId: thread.sourceId, bot: thread.botId, thread: thread.threadId })}`
+        );
+      },
+    }));
+    const pool = [...commands, ...(workbenchOnly ? externalItems : sessionItems)];
 
     // No query: show the MRU list plus the pages, which is what a launcher opened
     // by reflex is almost always for. Everything else is one keystroke away.
@@ -748,7 +827,17 @@ export function CommandPalette() {
       if (groupDelta !== 0) return groupDelta;
       return b.score - a.score;
     });
-  }, [open, commands, sessionResults, term, recentIds, close, navigate]);
+  }, [
+    open,
+    commands,
+    sessionResults,
+    externalResults,
+    workbenchOnly,
+    term,
+    recentIds,
+    close,
+    navigate,
+  ]);
 
   // Clamp the cursor whenever the result set shrinks under it.
   useEffect(() => {

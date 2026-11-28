@@ -224,7 +224,7 @@
  * - `.claude/skills/file-headers/` — mandatory `@author` header policy.
  * ============================================================================= */
 
-import { BrowserRouter, Routes, Route, useLocation } from "react-router";
+import { BrowserRouter, Routes, Route, useLocation, Navigate, useParams } from "react-router";
 import { useCallback } from "react";
 import { Layout } from "./components/Layout";
 import { DocumentTitle } from "./components/DocumentTitle";
@@ -246,6 +246,7 @@ import { useNotifications } from "./hooks/useNotifications";
 import { useSoundCues } from "./hooks/useSoundCues";
 import { eventBus } from "./lib/eventBus";
 import type { WSMessage } from "./lib/types";
+import { isWorkbenchDeployment } from "./lib/workbenchNavigation";
 
 /**
  * API reference pages are served by Express, not the React dashboard. Keep
@@ -277,7 +278,7 @@ function DashboardOnboarding() {
  * Application root component mounted by {@link main.tsx}.
  * @returns Routed dashboard UI inside `BrowserRouter`.
  */
-export default function App() {
+function NativeDashboard() {
   /** Forward every WebSocket message to the app-wide event bus. */
   const onMessage = useCallback((msg: WSMessage) => {
     eventBus.publish(msg);
@@ -308,5 +309,45 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+  );
+}
+
+function ExternalSessionLink() {
+  const { id } = useParams();
+  const { search } = useLocation();
+  const query = new URLSearchParams(search);
+  if (id) query.set("thread", id);
+  return <Navigate to={`/workbench?${query}`} replace />;
+}
+
+/** Dedicated deployment routes never mount native hook setup or native data pages. */
+export function WorkbenchRoutes() {
+  return (
+    <>
+      <DocumentTitle workbenchOnly />
+      <Routes>
+        <Route element={<Layout wsConnected={false} workbenchOnly />}>
+          <Route index element={<Navigate to="/workbench" replace />} />
+          <Route path="workbench" element={<Workbench key="overview" />} />
+          <Route path="kanban" element={<KanbanRoute workbenchOnly />} />
+          <Route path="sessions" element={<Workbench key="sessions" view="sessions" />} />
+          <Route path="sessions/:id" element={<ExternalSessionLink />} />
+          <Route path="activity" element={<Workbench key="activity" view="activity" />} />
+          <Route path="issues" element={<Workbench key="issues" view="issues" />} />
+          <Route path="settings" element={<Workbench key="connection" view="connection" />} />
+          <Route path="*" element={<Navigate to="/workbench" replace />} />
+        </Route>
+      </Routes>
+    </>
+  );
+}
+
+export default function App() {
+  return isWorkbenchDeployment() ? (
+    <BrowserRouter>
+      <WorkbenchRoutes />
+    </BrowserRouter>
+  ) : (
+    <NativeDashboard />
   );
 }

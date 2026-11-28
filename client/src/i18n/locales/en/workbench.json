@@ -1,4 +1,6 @@
 {
+  "connectionHint": "Inspect the OpenMaus source, collection coverage and analysis model. Connection and model configuration are managed on the server.",
+  "sessionLimit": "The overview includes up to 500 retained sessions.",
   "title": "Workbench",
   "subtitle": "Live work, persistent issues, inspectable evidence.",
   "refresh": "Refresh",

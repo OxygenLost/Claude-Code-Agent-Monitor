@@ -1,4 +1,6 @@
 {
+  "connectionHint": "查看 OpenMaus 数据源、采集覆盖范围和分析模型。连接与模型配置由服务端管理。",
+  "sessionLimit": "当前列表最多展示 500 个已保留的会话。",
   "title": "工作台",
   "subtitle": "看清正在做的事，持续追踪未解决的问题。",
   "refresh": "刷新",

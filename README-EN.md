@@ -369,7 +369,9 @@ The dashboard covers the complete local agent lifecycle. Detailed operational co
 
 ## OpenMaus Workbench
 
-With an OpenMaus source configured, `/kanban` groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. Without an external source, the native Kanban board remains available.
+The dedicated `start:workbench` deployment has its own navigation: Workbench, Kanban, searchable Sessions, Activity Feed, Persistent Issues, and Connection & Analysis. All use OpenMaus observations; configuration is managed on the server. Native CLI-only pages are not shown, and their old links return to the workbench. The standard dashboard deployment retains its original navigation and hook setup.
+
+With an OpenMaus source configured, `/kanban` groups live agents or sessions by reported execution state; selecting a card opens its workbench timeline. No native hook setup is required. In the standard dashboard without an external source, the native Kanban board remains available.
 
 Open `/workbench` for live OpenMaus agents, turns and tool events beside a persistent issue list. The page refreshes every 5 seconds. Issues retain their first evidence, hypotheses, next action and review history across sessions, scoped by source, project and environment. Unknown projects remain isolated by thread.
 

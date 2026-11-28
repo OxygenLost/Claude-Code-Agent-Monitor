@@ -280,6 +280,7 @@ import { eventBus } from "../lib/eventBus";
 import type { UpdateStatusPayload, WSMessage } from "../lib/types";
 import { Select } from "./Select";
 import { UPDATE_CHECK_EVENT } from "../lib/appEvents";
+import { WORKBENCH_NAV } from "../lib/workbenchNavigation";
 
 /**
  * Type guard for an `update_status` WebSocket payload.
@@ -425,6 +426,7 @@ function normalizeLanguage(language: string): SupportedLanguage {
 
 /** Props for {@link Sidebar}. */
 interface SidebarProps {
+  workbenchOnly?: boolean;
   /** Live WebSocket state; drives the connection indicator. */
   wsConnected: boolean;
   /** Whether the sidebar is shown as a narrow icon rail. */
@@ -606,7 +608,7 @@ function CollapsedLanguagePicker({
  * The update check can be triggered from here or from the command palette; a manual check clears
  * any earlier dismissal of the update notice.
  */
-export function Sidebar({ wsConnected, collapsed, onToggle }: SidebarProps) {
+export function Sidebar({ wsConnected, collapsed, onToggle, workbenchOnly = false }: SidebarProps) {
   const { t, i18n } = useTranslation();
   const websiteLabel = "sonnguyenhoang.com";
   // Track whether nav items are clipped by overflow so we can render
@@ -858,8 +860,12 @@ export function Sidebar({ wsConnected, collapsed, onToggle }: SidebarProps) {
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <h1 className="text-sm font-semibold text-gray-100 truncate">{t("nav:brand")}</h1>
-              <p className="text-[11px] text-gray-500">{t("nav:brandSub")}</p>
+              <h1 className="text-sm font-semibold text-gray-100 truncate">
+                {workbenchOnly ? "OpenMausBot" : t("nav:brand")}
+              </h1>
+              <p className="text-[11px] text-gray-500">
+                {workbenchOnly ? t("nav:workbench") : t("nav:brandSub")}
+              </p>
             </div>
           )}
         </div>
@@ -871,7 +877,7 @@ export function Sidebar({ wsConnected, collapsed, onToggle }: SidebarProps) {
           user knows there's more to reach without inspecting the scrollbar. */}
       <div className="flex-1 min-h-0 relative flex">
         <nav ref={navRef} className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-1">
-          {NAV_KEYS.map(({ to, icon: Icon, key }) => {
+          {(workbenchOnly ? WORKBENCH_NAV : NAV_KEYS).map(({ to, icon: Icon, key }) => {
             const label = t(key);
             return (
               <NavLink
@@ -970,173 +976,181 @@ export function Sidebar({ wsConnected, collapsed, onToggle }: SidebarProps) {
       </div>
 
       {/* Footer */}
-      <div
-        className={`px-3 pt-3 pb-4 border-t border-border space-y-2.5 flex-shrink-0 ${collapsed ? "px-2" : ""}`}
-      >
-        <button
-          type="button"
-          onClick={() => setStatusModalOpen(true)}
-          aria-label={t("nav:connectionDetails")}
-          title={t("nav:connectionDetails")}
-          className={`rounded-lg border border-border bg-surface-2 hover:bg-surface-3 transition-colors text-left cursor-pointer ${
-            collapsed
-              ? "w-8 h-8 mx-auto flex items-center justify-center p-0"
-              : "block w-full px-2.5 py-2"
-          }`}
+      {workbenchOnly ? (
+        <div className="px-3 py-4 border-t border-border text-center text-xs text-gray-500">
+          {collapsed ? "CCAM" : "CCAM · OpenMausBot"}
+        </div>
+      ) : (
+        <div
+          className={`px-3 pt-3 pb-4 border-t border-border space-y-2.5 flex-shrink-0 ${collapsed ? "px-2" : ""}`}
         >
-          <div
-            className={`flex items-center text-xs ${collapsed ? "justify-center" : "justify-between gap-2"}`}
+          <button
+            type="button"
+            onClick={() => setStatusModalOpen(true)}
+            aria-label={t("nav:connectionDetails")}
+            title={t("nav:connectionDetails")}
+            className={`rounded-lg border border-border bg-surface-2 hover:bg-surface-3 transition-colors text-left cursor-pointer ${
+              collapsed
+                ? "w-8 h-8 mx-auto flex items-center justify-center p-0"
+                : "block w-full px-2.5 py-2"
+            }`}
           >
-            <span
-              className={`inline-flex items-center gap-2 ${
-                wsConnected ? "text-emerald-400" : "text-gray-500"
+            <div
+              className={`flex items-center text-xs ${collapsed ? "justify-center" : "justify-between gap-2"}`}
+            >
+              <span
+                className={`inline-flex items-center gap-2 ${
+                  wsConnected ? "text-emerald-400" : "text-gray-500"
+                }`}
+              >
+                {wsConnected ? (
+                  <Wifi className="w-3.5 h-3.5 flex-shrink-0" />
+                ) : (
+                  <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
+                )}
+                {!collapsed && (
+                  <span className="font-medium">
+                    {wsConnected ? t("nav:live") : t("nav:disconnected")}
+                  </span>
+                )}
+              </span>
+              {!collapsed && (
+                <span className="text-[11px] font-medium text-gray-600">{`v${__APP_VERSION__}`}</span>
+              )}
+            </div>
+          </button>
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={onCheckUpdates}
+              disabled={checking}
+              title={checkTitle}
+              aria-label={checkTitle}
+              className={`relative w-8 h-8 mx-auto flex items-center justify-center rounded-lg border bg-surface-2 transition-colors disabled:opacity-60 ${
+                updateAvailable
+                  ? "border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  : checkError
+                    ? "border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                    : "border-border text-gray-400 hover:text-gray-200 hover:bg-surface-3"
               }`}
             >
-              {wsConnected ? (
-                <Wifi className="w-3.5 h-3.5 flex-shrink-0" />
-              ) : (
-                <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
+              <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} aria-hidden />
+              {updateAvailable && !checking && (
+                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400" />
               )}
-              {!collapsed && (
-                <span className="font-medium">
-                  {wsConnected ? t("nav:live") : t("nav:disconnected")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onCheckUpdates}
+              disabled={checking}
+              title={checkTitle}
+              className={`w-full rounded-lg border bg-surface-2 px-2.5 py-2 text-xs transition-colors disabled:opacity-60 flex items-center justify-between gap-2 ${
+                updateAvailable
+                  ? "border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
+                  : checkError
+                    ? "border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
+                    : "border-border text-gray-300 hover:text-gray-100 hover:bg-surface-3"
+              }`}
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <RefreshCw
+                  className={`w-3.5 h-3.5 flex-shrink-0 ${checking ? "animate-spin" : ""}`}
+                  aria-hidden
+                />
+                <span className="font-medium truncate">{checkTitle}</span>
+              </span>
+              {updateAvailable && !checking && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
+              )}
+            </button>
+          )}
+          {!collapsed && (
+            <div className="space-y-1.5">
+              <a
+                href="https://github.com/hoangsonww"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-xs text-gray-300 hover:text-gray-200 hover:bg-surface-3 hover:border-border transition-colors"
+                title={t("nav:github")}
+              >
+                <span className="w-6 h-6 rounded-md bg-surface-3 flex items-center justify-center">
+                  <Github className="w-3.5 h-3.5 flex-shrink-0" />
                 </span>
-              )}
-            </span>
-            {!collapsed && (
-              <span className="text-[11px] font-medium text-gray-600">{`v${__APP_VERSION__}`}</span>
-            )}
-          </div>
-        </button>
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={onCheckUpdates}
-            disabled={checking}
-            title={checkTitle}
-            aria-label={checkTitle}
-            className={`relative w-8 h-8 mx-auto flex items-center justify-center rounded-lg border bg-surface-2 transition-colors disabled:opacity-60 ${
-              updateAvailable
-                ? "border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
-                : checkError
-                  ? "border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
-                  : "border-border text-gray-400 hover:text-gray-200 hover:bg-surface-3"
-            }`}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} aria-hidden />
-            {updateAvailable && !checking && (
-              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            )}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onCheckUpdates}
-            disabled={checking}
-            title={checkTitle}
-            className={`w-full rounded-lg border bg-surface-2 px-2.5 py-2 text-xs transition-colors disabled:opacity-60 flex items-center justify-between gap-2 ${
-              updateAvailable
-                ? "border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
-                : checkError
-                  ? "border-amber-500/40 text-amber-300 hover:bg-amber-500/10"
-                  : "border-border text-gray-300 hover:text-gray-100 hover:bg-surface-3"
-            }`}
-          >
-            <span className="inline-flex items-center gap-2 truncate">
-              <RefreshCw
-                className={`w-3.5 h-3.5 flex-shrink-0 ${checking ? "animate-spin" : ""}`}
-                aria-hidden
-              />
-              <span className="font-medium truncate">{checkTitle}</span>
-            </span>
-            {updateAvailable && !checking && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
-            )}
-          </button>
-        )}
-        {!collapsed && (
-          <div className="space-y-1.5">
-            <a
-              href="https://github.com/hoangsonww"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-xs text-gray-300 hover:text-gray-200 hover:bg-surface-3 hover:border-border transition-colors"
-              title={t("nav:github")}
-            >
-              <span className="w-6 h-6 rounded-md bg-surface-3 flex items-center justify-center">
-                <Github className="w-3.5 h-3.5 flex-shrink-0" />
-              </span>
-              <span className="font-medium">{t("nav:github")}</span>
-            </a>
-            <a
-              href="https://sonnguyenhoang.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-xs text-gray-300 hover:text-gray-200 hover:bg-surface-3 hover:border-border transition-colors"
-              title={websiteLabel}
-            >
-              <span className="w-6 h-6 rounded-md bg-surface-3 flex items-center justify-center">
-                <Globe className="w-3.5 h-3.5 flex-shrink-0" />
-              </span>
-              <span className="font-medium text-gray-300 truncate">{websiteLabel}</span>
-            </a>
-          </div>
-        )}
-        {collapsed && (
-          <div className="flex flex-col items-center gap-2 pt-0.5">
-            <a
-              href="https://github.com/hoangsonww"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 rounded-md border border-transparent flex items-center justify-center text-gray-400 hover:text-gray-300 hover:bg-surface-3 hover:border-border transition-colors"
-              title={t("nav:github")}
-              aria-label={t("nav:github")}
-            >
-              <Github className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="https://sonnguyenhoang.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 rounded-md border border-transparent flex items-center justify-center text-gray-400 hover:text-gray-300 hover:bg-surface-3 hover:border-border transition-colors"
-              title={websiteLabel}
-              aria-label={websiteLabel}
-            >
-              <Globe className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        )}
-      </div>
+                <span className="font-medium">{t("nav:github")}</span>
+              </a>
+              <a
+                href="https://sonnguyenhoang.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-xs text-gray-300 hover:text-gray-200 hover:bg-surface-3 hover:border-border transition-colors"
+                title={websiteLabel}
+              >
+                <span className="w-6 h-6 rounded-md bg-surface-3 flex items-center justify-center">
+                  <Globe className="w-3.5 h-3.5 flex-shrink-0" />
+                </span>
+                <span className="font-medium text-gray-300 truncate">{websiteLabel}</span>
+              </a>
+            </div>
+          )}
+          {collapsed && (
+            <div className="flex flex-col items-center gap-2 pt-0.5">
+              <a
+                href="https://github.com/hoangsonww"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-md border border-transparent flex items-center justify-center text-gray-400 hover:text-gray-300 hover:bg-surface-3 hover:border-border transition-colors"
+                title={t("nav:github")}
+                aria-label={t("nav:github")}
+              >
+                <Github className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://sonnguyenhoang.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-md border border-transparent flex items-center justify-center text-gray-400 hover:text-gray-300 hover:bg-surface-3 hover:border-border transition-colors"
+                title={websiteLabel}
+                aria-label={websiteLabel}
+              >
+                <Globe className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
-      <ConnectionStatusModal
-        open={statusModalOpen}
-        onClose={() => setStatusModalOpen(false)}
-        wsConnected={wsConnected}
-        connectedSince={connectedSince}
-        eventCountRef={eventCountRef}
-        peakPerSecRef={peakPerSecRef}
-        lastEventRef={lastEventRef}
-        eventTimestampsRef={eventTimestampsRef}
-        typeCountRef={typeCountRef}
-        recentEventsRef={recentEventsRef}
-        onResetStats={() => {
-          eventCountRef.current = 0;
-          peakPerSecRef.current = 0;
-          lastEventRef.current = null;
-          eventTimestampsRef.current = [];
-          typeCountRef.current = new Map();
-          recentEventsRef.current = [];
-          if (persistTimerRef.current) {
-            clearTimeout(persistTimerRef.current);
-            persistTimerRef.current = null;
-          }
-          try {
-            localStorage.removeItem(STATS_STORAGE_KEY);
-          } catch {
-            /* ignore */
-          }
-        }}
-      />
+      {!workbenchOnly && (
+        <ConnectionStatusModal
+          open={statusModalOpen}
+          onClose={() => setStatusModalOpen(false)}
+          wsConnected={wsConnected}
+          connectedSince={connectedSince}
+          eventCountRef={eventCountRef}
+          peakPerSecRef={peakPerSecRef}
+          lastEventRef={lastEventRef}
+          eventTimestampsRef={eventTimestampsRef}
+          typeCountRef={typeCountRef}
+          recentEventsRef={recentEventsRef}
+          onResetStats={() => {
+            eventCountRef.current = 0;
+            peakPerSecRef.current = 0;
+            lastEventRef.current = null;
+            eventTimestampsRef.current = [];
+            typeCountRef.current = new Map();
+            recentEventsRef.current = [];
+            if (persistTimerRef.current) {
+              clearTimeout(persistTimerRef.current);
+              persistTimerRef.current = null;
+            }
+            try {
+              localStorage.removeItem(STATS_STORAGE_KEY);
+            } catch {
+              /* ignore */
+            }
+          }}
+        />
+      )}
     </aside>
   );
 }

@@ -1,4 +1,5 @@
 {
+  "workbenchConnection": "연결 및 분석",
   "workbench": "워크벤치",
   "brand": "Agent Dashboard",
   "brandSub": "Claude Code Monitor",

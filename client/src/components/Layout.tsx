@@ -221,6 +221,7 @@ import { PaletteActionProvider, usePaletteAction } from "./PaletteActionProvider
 
 /** Props for {@link Layout}. */
 interface LayoutProps {
+  workbenchOnly?: boolean;
   /** Live WebSocket status forwarded to the sidebar connection indicator. */
   wsConnected: boolean;
 }
@@ -246,7 +247,7 @@ function LayoutActions({ onToggleSidebar }: { onToggleSidebar: () => void }) {
  * routed page outlet.
  * @param props See {@link LayoutProps}.
  */
-export function Layout({ wsConnected }: LayoutProps) {
+export function Layout({ wsConnected, workbenchOnly = false }: LayoutProps) {
   const { t } = useTranslation("nav");
   const [collapsed, setCollapsed] = useState(loadCollapsed);
 
@@ -268,11 +269,16 @@ export function Layout({ wsConnected }: LayoutProps) {
           {t("skipToContent")}
         </a>
         <LayoutActions onToggleSidebar={toggle} />
-        <UpdateNotifier />
-        <CommandPalette />
+        {!workbenchOnly && <UpdateNotifier />}
+        <CommandPalette workbenchOnly={workbenchOnly} />
         <ActionToast />
-        <Tabby />
-        <Sidebar wsConnected={wsConnected} collapsed={collapsed} onToggle={toggle} />
+        {!workbenchOnly && <Tabby />}
+        <Sidebar
+          wsConnected={wsConnected}
+          collapsed={collapsed}
+          onToggle={toggle}
+          workbenchOnly={workbenchOnly}
+        />
         <main
           id="main-content"
           tabIndex={-1}

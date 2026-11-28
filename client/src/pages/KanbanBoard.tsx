@@ -317,13 +317,21 @@ const EXTERNAL_COLORS: Record<WorkbenchRunStatus, [string, string]> = {
 };
 
 /** Select the external board before mounting native hook onboarding or fetching native data. */
-export function KanbanRoute() {
+export function KanbanRoute({ workbenchOnly = false }: { workbenchOnly?: boolean } = {}) {
   const [params] = useSearchParams();
   const sourceId = params.get("sourceId") || undefined;
-  return <KanbanSourceRoute key={sourceId ?? ""} sourceId={sourceId} />;
+  return (
+    <KanbanSourceRoute key={sourceId ?? ""} sourceId={sourceId} workbenchOnly={workbenchOnly} />
+  );
 }
 
-function KanbanSourceRoute({ sourceId }: { sourceId?: string }) {
+function KanbanSourceRoute({
+  sourceId,
+  workbenchOnly,
+}: {
+  sourceId?: string;
+  workbenchOnly: boolean;
+}) {
   const { t } = useTranslation("workbench");
   const [data, setData] = useState<WorkbenchOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -378,6 +386,16 @@ function KanbanSourceRoute({ sourceId }: { sourceId?: string }) {
     );
   }
   if (!data.source) {
+    if (workbenchOnly)
+      return (
+        <div className="rounded-xl border border-border bg-surface-2 p-6">
+          <h1 className="text-lg font-semibold text-gray-100">{t("sources.none")}</h1>
+          <p className="mt-2 text-sm text-gray-400">{t("sources.noneHint")}</p>
+          <button className="btn-primary mt-4" onClick={refresh}>
+            {t("retry")}
+          </button>
+        </div>
+      );
     return (
       <>
         <SplashScreen />

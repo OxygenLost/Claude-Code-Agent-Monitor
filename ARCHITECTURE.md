@@ -941,6 +941,7 @@ The `/workbench` page combines read-only OpenMaus observations with a persistent
 | `server/routes/workbench.js` | Authenticated monitor, issue and review HTTP endpoints. |
 | `server/workbench-server.js` | Dedicated deployment entry without native hook installation/registration or native importer startup. |
 | `client/src/pages/KanbanBoard.tsx` | Source-aware Kanban route; OpenMaus execution lanes link to the workbench without native hook onboarding, while native-only installations retain the original board. |
+| `client/src/lib/workbenchNavigation.ts` and `client/src/App.tsx` | The dedicated server shell identifies Workbench mode through an HTML meta marker. A separate route tree and shared navigation expose only OpenMaus-backed views, even when the source is unavailable. |
 
 ```mermaid
 flowchart TD

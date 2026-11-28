@@ -1,4 +1,6 @@
 {
+  "connectionHint": "Kiểm tra nguồn OpenMaus, phạm vi thu thập và model phân tích. Cấu hình kết nối và model được quản lý trên máy chủ.",
+  "sessionLimit": "Tổng quan hiển thị tối đa 500 phiên đã lưu.",
   "title": "Bàn làm việc",
   "subtitle": "Theo dõi công việc, vấn đề còn mở và bằng chứng.",
   "refresh": "Làm mới",

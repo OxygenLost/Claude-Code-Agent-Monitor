@@ -172,7 +172,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 /**
  * Maps the current pathname to a localized browser tab title.
  */
-export function DocumentTitle() {
+export function DocumentTitle({ workbenchOnly = false }: { workbenchOnly?: boolean } = {}) {
   const { t } = useTranslation("nav");
   const location = useLocation();
 
@@ -198,12 +198,14 @@ export function DocumentTitle() {
     title = t("ccConfig");
   } else if (path.startsWith("/run")) {
     title = t("run");
+  } else if (path.startsWith("/issues") && workbenchOnly) {
+    title = t("workbench:issues.title");
   } else if (path.startsWith("/settings")) {
-    title = t("settings");
+    title = t(workbenchOnly ? "workbenchConnection" : "settings");
   } else if (path !== "/") {
     title = t("notFound");
   }
 
-  useDocumentTitle(title);
+  useDocumentTitle(title, workbenchOnly ? "OpenMausBot · CCAM" : undefined);
   return null;
 }

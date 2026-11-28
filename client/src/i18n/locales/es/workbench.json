@@ -1,4 +1,6 @@
 {
+  "connectionHint": "Consulta el origen OpenMaus, la cobertura de recopilación y el modelo de análisis. La conexión y el modelo se configuran en el servidor.",
+  "sessionLimit": "La vista incluye hasta 500 sesiones conservadas.",
   "title": "Área de trabajo",
   "subtitle": "Trabajo en vivo, problemas persistentes y evidencia verificable.",
   "refresh": "Actualizar",

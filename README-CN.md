@@ -369,7 +369,9 @@ Dashboard 覆盖完整的本地 Agent 生命周期。详细运行契约仍见相
 
 ## OpenMaus Workbench
 
-配置 OpenMaus 数据源后，`/kanban` 按实际执行状态展示 Agent 或会话；点击卡片即可打开对应工作台时间线，无需安装本地 Hook。未配置外部数据源时保留原版 Kanban 看板。
+独立的 `start:workbench` 部署使用专属导航：工作台、Kanban 看板、可搜索的会话列表、活动流、长期问题、连接与分析。各页面使用 OpenMaus 实际观测数据，连接与模型配置由服务端管理。不再显示仅适用于原生 CLI 的页面，旧链接返回工作台；标准 Dashboard 部署仍保留原导航和 Hook 配置流程。
+
+配置 OpenMaus 数据源后，`/kanban` 按实际执行状态展示 Agent 或会话；点击卡片即可打开对应工作台时间线，无需安装本地 Hook。标准 Dashboard 未配置外部数据源时保留原版 Kanban 看板。
 
 打开 `/workbench`，在同一页面查看实时 OpenMaus Agent、回合、工具事件和长期问题列表。页面每 5 秒刷新。问题按来源、项目和环境隔离，跨会话保留首次证据、假设、下一步与回顾历史。项目未知时按线程隔离。
 

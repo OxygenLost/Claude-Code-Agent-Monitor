@@ -12,6 +12,7 @@ require("./lib/dotenv").loadDotEnv();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const fs = require("node:fs");
 const http = require("http");
 const swaggerUi = require("swagger-ui-express");
 const { initWebSocket } = require("./websocket");
@@ -70,6 +71,7 @@ const DASHBOARD_FAVICON_PATH = path.join(__dirname, "..", "client", "public", "f
 
 function createApp({ workbenchOnly = false } = {}) {
   const app = express();
+  app.locals.workbenchOnly = workbenchOnly;
   const openApiSpec = createOpenApiSpec();
 
   // Security hardening (GHSA-gr74-4xfh-6jw9): loopback-only CORS, a Host-header
@@ -174,6 +176,19 @@ function startServer(app, port, { registerServer = true } = {}) {
   const isProduction = process.env.NODE_ENV === "production";
   if (isProduction) {
     const clientDist = path.join(__dirname, "..", "client", "dist");
+    const sendShell = (_req, res, next) => {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      const file = path.join(clientDist, "index.html");
+      if (!app.locals.workbenchOnly) return res.sendFile(file);
+      // The server entry, not source discovery or browser preferences, owns the UI mode.
+      fs.readFile(file, "utf8", (error, html) => {
+        if (error) return next(error);
+        res
+          .type("html")
+          .send(html.replace("<head>", '<head><meta name="ccam-mode" content="workbench">'));
+      });
+    };
+    if (app.locals.workbenchOnly) app.get("/index.html", sendShell);
     // Cache policy designed to survive client rebuilds without forcing a hard
     // refresh:
     //   - Hashed bundles under /assets/ never change for a given URL, so cache
@@ -216,10 +231,7 @@ function startServer(app, port, { registerServer = true } = {}) {
         },
       });
     });
-    app.get("*", (_req, res) => {
-      res.setHeader("Cache-Control", "no-cache, must-revalidate");
-      res.sendFile(path.join(clientDist, "index.html"));
-    });
+    app.get("*", sendShell);
   }
 
   // Bind to loopback by default so the dashboard is not network-reachable out

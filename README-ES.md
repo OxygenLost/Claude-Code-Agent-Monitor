@@ -368,7 +368,9 @@ El panel cubre todo el ciclo de vida de los agentes locales. Los contratos opera
 
 ## OpenMaus Workbench
 
-Con un origen OpenMaus configurado, `/kanban` agrupa agentes o sesiones por estado de ejecución observado; al seleccionar una tarjeta se abre su cronología en el workbench. No se requiere instalar hooks nativos. Sin un origen externo, el tablero Kanban nativo sigue disponible.
+El despliegue independiente `start:workbench` cuenta con su propia navegación: área de trabajo, Kanban, sesiones con búsqueda, actividad, problemas persistentes y conexión y análisis. Todas las páginas usan observaciones de OpenMaus; la configuración se administra en el servidor. Las páginas exclusivas de CLI nativa no se muestran y sus enlaces antiguos vuelven al área de trabajo. El panel estándar conserva la navegación y la configuración de hooks originales.
+
+Con un origen OpenMaus configurado, `/kanban` agrupa agentes o sesiones por estado de ejecución observado; al seleccionar una tarjeta se abre su cronología en el workbench. No se requiere instalar hooks nativos. En el panel estándar sin un origen externo, el tablero Kanban nativo sigue disponible.
 
 Abre `/workbench` para ver agentes, turnos y eventos de herramientas de OpenMaus en vivo junto a una lista de problemas persistentes. La página se actualiza cada 5 segundos. Los problemas conservan la primera evidencia, hipótesis, siguiente acción e historial de revisiones entre sesiones, separados por origen, proyecto y entorno. Los proyectos desconocidos se aíslan por hilo.
 

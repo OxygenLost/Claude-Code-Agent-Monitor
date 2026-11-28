@@ -1622,6 +1622,8 @@ Everything this server exposes over JSON REST is reachable from the `ccam` CLI (
 
 `npm run start:workbench` serves `/workbench` with read-only OpenMaus collection and an independent issue ledger. This dedicated entry skips automatic hook installation, hook-target registration, native CLI import, provider-config watchers and the native maintenance startup sequence. It preserves the normal `npm start` path. Keep `DASHBOARD_DATA_DIR` on a persistent local directory and build the client before starting the service.
 
+The production HTML shell for this entry includes the `ccam-mode` meta marker with value `workbench`; this selects the dedicated frontend routes independently of source health. Static bundles are shared with the standard dashboard.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `OPENMAUS_URL` | unset | Enable an HTTP/SSE source. |

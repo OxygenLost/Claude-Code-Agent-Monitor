@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { getCurrentLocale } from "../lib/format";
+import { usePaletteAction } from "../components/PaletteActionProvider";
 import {
   CoverageBadge,
   WorkbenchEventRow,
@@ -69,7 +70,9 @@ function mergedEvents(previous: WorkbenchEvent[], incoming: WorkbenchEvent[]): W
   return [...entries.values()].sort((left, right) => right.id - left.id);
 }
 
-export function Workbench() {
+export function Workbench({
+  view = "overview",
+}: { view?: "overview" | "sessions" | "activity" | "issues" | "connection" } = {}) {
   const { t } = useTranslation("workbench");
   const [params, setParams] = useSearchParams();
   const sourceParam = params.get("sourceId") ?? "";
@@ -116,6 +119,7 @@ export function Workbench() {
     });
   };
   const refresh = () => setRefreshKey((value) => value + 1);
+  usePaletteAction("page.refresh", refresh);
   const sources = data?.sources ?? (data?.source ? [data.source] : []);
   const source = sources.find((entry) => entry.id === sourceParam) ?? data?.source ?? null;
   const sourceId = source?.id ?? sourceParam;
@@ -398,6 +402,20 @@ export function Workbench() {
       ? (data?.activity ?? []).filter((event) => event.botId === botParam)
       : (data?.activity ?? []);
   const review = reviewResult ?? data?.review;
+  const selectedThreadInfo = data?.threads?.find((thread) => thread.threadId === selectedThread);
+  const showTimeline = view === "overview" || view === "activity" || Boolean(eventParam);
+  const showIssues = view === "overview" || view === "issues" || creating || Boolean(issueId);
+  const showReview = view === "overview" || view === "issues" || view === "connection";
+  const pageTitle =
+    view === "sessions"
+      ? t("nav:sessions")
+      : view === "activity"
+        ? t("nav:activityFeed")
+        : view === "issues"
+          ? t("issues.title")
+          : view === "connection"
+            ? t("nav:workbenchConnection")
+            : t("title");
 
   if (loading && !data)
     return (
@@ -428,9 +446,19 @@ export function Workbench() {
         <div>
           <div className="flex items-center gap-2.5">
             <Radio size={22} className="text-indigo-400" />
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-100">{t("title")}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-100">{pageTitle}</h1>
           </div>
-          <p className="mt-2 text-sm leading-6 text-gray-400">{t("subtitle")}</p>
+          <p className="mt-2 text-sm leading-6 text-gray-400">
+            {view === "overview"
+              ? t("subtitle")
+              : view === "connection"
+                ? t("connectionHint")
+                : view === "issues"
+                  ? t("issues.lifecycle")
+                  : view === "activity"
+                    ? t("monitor.timeline")
+                    : t("sessions:sessionCount", { count: data.threads?.length ?? 0 })}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -491,6 +519,7 @@ export function Workbench() {
         <SourceConnection
           source={source}
           sources={sources}
+          expanded={view === "connection"}
           onChange={(id) => {
             updateParams({ sourceId: id, bot: null, thread: null, issue: null, event: null });
             setThreadEvents([]);
@@ -505,271 +534,418 @@ export function Workbench() {
         </div>
       )}
 
-      <section
-        className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-xl border border-border bg-surface-2 sm:grid-cols-4"
-        aria-label={t("title")}
-      >
-        {(["bots", "running", "waiting", "openIssues"] as const).map((key) => (
-          <div key={key} className="px-5 py-4">
-            <p className="text-xs text-gray-500">{t(`counts.${key}`)}</p>
-            <p
-              className={`mt-2 text-2xl font-semibold tabular-nums ${key === "openIssues" && data.counts[key] > 0 ? "text-amber-300" : "text-gray-100"}`}
-            >
-              {data.counts[key].toLocaleString(getCurrentLocale())}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,1fr)]">
+      {view === "overview" && (
         <section
-          className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface-2"
-          id="workbench-timeline"
+          className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-xl border border-border bg-surface-2 sm:grid-cols-4"
+          aria-label={t("title")}
         >
-          <header className="border-b border-border p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-100">
-                <Activity size={16} className="text-indigo-400" />
-                {t("monitor.title")}
-              </h2>
-              <label className="relative">
-                <Search
-                  size={13}
-                  className="pointer-events-none absolute left-2.5 top-2.5 text-gray-500"
-                />
-                <input
-                  aria-label={t("monitor.search")}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t("monitor.search")}
-                  className="input w-44 py-1.5 pl-8 text-xs sm:w-52"
-                />
-              </label>
-            </div>
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => {
-                  updateParams({ bot: null, thread: null, event: null });
-                  setNextCursor(null);
-                }}
-                aria-pressed={!botParam && !threadParam}
-                className={`flex min-w-[130px] shrink-0 flex-col items-start justify-center rounded-lg border px-3 py-3 text-left ${!botParam && !threadParam ? "border-accent/60 bg-accent/10 text-indigo-200" : "border-border text-gray-400 hover:bg-surface-3"}`}
+          {(["bots", "running", "waiting", "openIssues"] as const).map((key) => (
+            <div key={key} className="px-5 py-4">
+              <p className="text-xs text-gray-500">{t(`counts.${key}`)}</p>
+              <p
+                className={`mt-2 text-2xl font-semibold tabular-nums ${key === "openIssues" && data.counts[key] > 0 ? "text-amber-300" : "text-gray-100"}`}
               >
-                <Radio size={15} className="mb-2" />
-                <span className="text-sm">{t("monitor.all")}</span>
-              </button>
-              {visibleBots.map((bot) => (
+                {data.counts[key].toLocaleString(getCurrentLocale())}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {view === "sessions" && <WorkbenchSessionList data={data} />}
+      <div
+        className={`grid items-start gap-5 ${showTimeline && (showIssues || showReview) ? "xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,1fr)]" : ""}`}
+      >
+        {showTimeline && (
+          <section
+            className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface-2"
+            id="workbench-timeline"
+          >
+            <header className="border-b border-border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-100">
+                  <Activity size={16} className="text-indigo-400" />
+                  {t("monitor.title")}
+                </h2>
+                <label className="relative">
+                  <Search
+                    size={13}
+                    className="pointer-events-none absolute left-2.5 top-2.5 text-gray-500"
+                  />
+                  <input
+                    aria-label={t("monitor.search")}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={t("monitor.search")}
+                    className="input w-44 py-1.5 pl-8 text-xs sm:w-52"
+                  />
+                </label>
+              </div>
+              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
                 <button
-                  key={`${bot.sourceId}:${bot.botId}`}
                   type="button"
                   onClick={() => {
-                    updateParams({
-                      sourceId: bot.sourceId,
-                      bot: bot.botId,
-                      thread: null,
-                      event: null,
-                    });
+                    updateParams({ bot: null, thread: null, event: null });
+                    setNextCursor(null);
                   }}
-                  aria-pressed={botParam === bot.botId && sourceId === bot.sourceId}
-                  className={`w-52 shrink-0 rounded-lg border p-3 text-left ${botParam === bot.botId && sourceId === bot.sourceId ? "border-accent/60 bg-accent/10" : "border-border hover:bg-surface-3"}`}
+                  aria-pressed={!botParam && !threadParam}
+                  className={`flex min-w-[130px] shrink-0 flex-col items-start justify-center rounded-lg border px-3 py-3 text-left ${!botParam && !threadParam ? "border-accent/60 bg-accent/10 text-indigo-200" : "border-border text-gray-400 hover:bg-surface-3"}`}
                 >
-                  <div className="flex items-center gap-2">
-                    <Bot size={14} className="shrink-0 text-gray-500" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-200">
-                      {bot.name}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <RunBadge status={bot.status} />
-                    <span className="truncate text-xs text-gray-500">{bot.provider}</span>
-                  </div>
+                  <Radio size={15} className="mb-2" />
+                  <span className="text-sm">{t("monitor.all")}</span>
                 </button>
-              ))}
-            </div>
-            {bots.length === 0 && (
-              <p className="mt-3 text-sm text-gray-500">{t("monitor.empty")}</p>
-            )}
-            {bots.length > 0 && visibleBots.length === 0 && (
-              <p className="mt-3 text-sm text-gray-500">{t("monitor.noMatches")}</p>
-            )}
-          </header>
-          <div className="border-b border-border bg-surface-1/40 px-4 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-medium text-gray-300">
-                {selectedBot?.threadTitle || selectedBot?.name || t("monitor.timeline")}
-              </h3>
-              <span
-                className={`inline-flex items-center gap-1.5 text-xs ${live ? "text-gray-500" : "text-amber-300"}`}
-              >
+                {visibleBots.map((bot) => (
+                  <button
+                    key={`${bot.sourceId}:${bot.botId}`}
+                    type="button"
+                    onClick={() => {
+                      updateParams({
+                        sourceId: bot.sourceId,
+                        bot: bot.botId,
+                        thread: null,
+                        event: null,
+                      });
+                    }}
+                    aria-pressed={botParam === bot.botId && sourceId === bot.sourceId}
+                    className={`w-52 shrink-0 rounded-lg border p-3 text-left ${botParam === bot.botId && sourceId === bot.sourceId ? "border-accent/60 bg-accent/10" : "border-border hover:bg-surface-3"}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Bot size={14} className="shrink-0 text-gray-500" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-200">
+                        {bot.name}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <RunBadge status={bot.status} />
+                      <span className="truncate text-xs text-gray-500">{bot.provider}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {bots.length === 0 && (
+                <p className="mt-3 text-sm text-gray-500">{t("monitor.empty")}</p>
+              )}
+              {bots.length > 0 && visibleBots.length === 0 && (
+                <p className="mt-3 text-sm text-gray-500">{t("monitor.noMatches")}</p>
+              )}
+            </header>
+            <div className="border-b border-border bg-surface-1/40 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-gray-300">
+                  {selectedThreadInfo?.title ||
+                    selectedBot?.threadTitle ||
+                    selectedBot?.name ||
+                    t("monitor.timeline")}
+                </h3>
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-400" : "bg-amber-400"}`}
-                />
-                {t(live ? "autoRefresh" : "paused")}
-              </span>
-            </div>
-            {selectedBot?.summary && (
-              <p className="mt-2 break-words text-sm leading-6 text-gray-400">
-                {selectedBot.summary}
-              </p>
-            )}
-            {selectedBot?.currentTool && (
-              <p className="mt-1 font-mono text-xs text-indigo-300">{selectedBot.currentTool}</p>
-            )}
-            {selectedBot?.status === "waiting" &&
-              typeof selectedBot.metadata?.waitReason === "string" && (
-                <p className="mt-2 break-words text-sm leading-6 text-amber-300">
-                  {t("monitor.waitReason")} · {selectedBot.metadata.waitReason}
+                  className={`inline-flex items-center gap-1.5 text-xs ${live ? "text-gray-500" : "text-amber-300"}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-400" : "bg-amber-400"}`}
+                  />
+                  {t(live ? "autoRefresh" : "paused")}
+                </span>
+              </div>
+              {(selectedThreadInfo?.summary ?? selectedBot?.summary) && (
+                <p className="mt-2 break-words text-sm leading-6 text-gray-400">
+                  {selectedThreadInfo?.summary ?? selectedBot?.summary}
                 </p>
               )}
-          </div>
-          {pinError && (
-            <p role="alert" className="border-b border-border p-4 text-sm text-red-300">
-              {pinError}
-            </p>
-          )}
-          {pinnedEvent && (
-            <div className="border-b border-indigo-500/30 bg-indigo-500/5">
-              <div className="flex items-center justify-between gap-2 px-4 pt-3">
-                <p className="text-xs font-medium text-indigo-300">{t("monitor.pinned")}</p>
+              {(selectedThreadInfo?.currentTool ?? selectedBot?.currentTool) && (
+                <p className="mt-1 font-mono text-xs text-indigo-300">
+                  {selectedThreadInfo?.currentTool ?? selectedBot?.currentTool}
+                </p>
+              )}
+              {selectedBot?.status === "waiting" &&
+                typeof selectedBot.metadata?.waitReason === "string" && (
+                  <p className="mt-2 break-words text-sm leading-6 text-amber-300">
+                    {t("monitor.waitReason")} · {selectedBot.metadata.waitReason}
+                  </p>
+                )}
+            </div>
+            {pinError && (
+              <p role="alert" className="border-b border-border p-4 text-sm text-red-300">
+                {pinError}
+              </p>
+            )}
+            {pinnedEvent && (
+              <div className="border-b border-indigo-500/30 bg-indigo-500/5">
+                <div className="flex items-center justify-between gap-2 px-4 pt-3">
+                  <p className="text-xs font-medium text-indigo-300">{t("monitor.pinned")}</p>
+                  <button
+                    type="button"
+                    onClick={() => updateParams({ event: null })}
+                    className="btn-ghost text-xs"
+                  >
+                    <ArrowLeft size={12} />
+                    {t("monitor.dismissPin")}
+                  </button>
+                </div>
+                <WorkbenchEventRow
+                  key={`pinned:${pinnedEvent.id}`}
+                  event={pinnedEvent}
+                  expanded
+                  selectedIssueId={issueId}
+                  onLink={linkEvidence}
+                  onCreate={newFromEvent}
+                  pending={mutationBusy}
+                />
+              </div>
+            )}
+            {eventsError && (
+              <p role="alert" className="p-4 text-sm text-red-300">
+                {eventsError}
+              </p>
+            )}
+            {eventsLoading && activity.length === 0 ? (
+              <div
+                role="status"
+                className="flex items-center justify-center gap-2 p-10 text-sm text-gray-500"
+              >
+                <Loader2 size={16} className="animate-spin" />
+                {t("loading")}
+              </div>
+            ) : activity.length === 0 ? (
+              <div className="px-6 py-12 text-center">
+                <Activity size={26} className="mx-auto mb-3 text-gray-600" />
+                <p className="text-sm leading-6 text-gray-500">
+                  {t(botParam && !selectedThread ? "monitor.noThread" : "monitor.emptyEvents")}
+                </p>
+              </div>
+            ) : (
+              activity.map((event) => (
+                <WorkbenchEventRow
+                  key={event.id}
+                  event={event}
+                  selectedIssueId={issueId}
+                  onLink={linkEvidence}
+                  onCreate={newFromEvent}
+                  pending={mutationBusy}
+                />
+              ))
+            )}
+            {selectedThread && nextCursor && (
+              <div className="border-t border-border p-3">
                 <button
                   type="button"
-                  onClick={() => updateParams({ event: null })}
-                  className="btn-ghost text-xs"
+                  onClick={loadOlder}
+                  disabled={loadingOlder}
+                  className="btn-ghost w-full justify-center disabled:opacity-50"
                 >
-                  <ArrowLeft size={12} />
-                  {t("monitor.dismissPin")}
+                  {loadingOlder ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <ChevronDown size={14} />
+                  )}
+                  {t("monitor.loadOlder")}
                 </button>
               </div>
-              <WorkbenchEventRow
-                key={`pinned:${pinnedEvent.id}`}
-                event={pinnedEvent}
-                expanded
-                selectedIssueId={issueId}
-                onLink={linkEvidence}
-                onCreate={newFromEvent}
-                pending={mutationBusy}
-              />
-            </div>
-          )}
-          {eventsError && (
-            <p role="alert" className="p-4 text-sm text-red-300">
-              {eventsError}
-            </p>
-          )}
-          {eventsLoading && activity.length === 0 ? (
-            <div
-              role="status"
-              className="flex items-center justify-center gap-2 p-10 text-sm text-gray-500"
-            >
-              <Loader2 size={16} className="animate-spin" />
-              {t("loading")}
-            </div>
-          ) : activity.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <Activity size={26} className="mx-auto mb-3 text-gray-600" />
-              <p className="text-sm leading-6 text-gray-500">
-                {t(botParam && !selectedThread ? "monitor.noThread" : "monitor.emptyEvents")}
-              </p>
-            </div>
-          ) : (
-            activity.map((event) => (
-              <WorkbenchEventRow
-                key={event.id}
-                event={event}
-                selectedIssueId={issueId}
-                onLink={linkEvidence}
-                onCreate={newFromEvent}
-                pending={mutationBusy}
-              />
-            ))
-          )}
-          {selectedThread && nextCursor && (
-            <div className="border-t border-border p-3">
-              <button
-                type="button"
-                onClick={loadOlder}
-                disabled={loadingOlder}
-                className="btn-ghost w-full justify-center disabled:opacity-50"
-              >
-                {loadingOlder ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <ChevronDown size={14} />
-                )}
-                {t("monitor.loadOlder")}
-              </button>
-            </div>
-          )}
-          <footer className="border-t border-border px-4 py-3 text-xs text-gray-500">
-            {t("updated", { time: workbenchDate(data.updatedAt) })}
-          </footer>
-        </section>
+            )}
+            <footer className="border-t border-border px-4 py-3 text-xs text-gray-500">
+              {t("updated", { time: workbenchDate(data.updatedAt) })}
+            </footer>
+          </section>
+        )}
 
-        <aside className="min-w-0 space-y-4" id="workbench-issues">
-          <WorkbenchIssueList
-            issues={data.issues}
-            selectedId={issueId}
-            canCreate={Boolean(sourceId)}
-            onSelect={(id) => {
-              setCreating(false);
-              updateParams({ issue: id });
-            }}
-            onCreate={() => {
-              setCreateEvent(null);
-              setCreating(true);
-            }}
-          />
-          {creating && sourceId && (
-            <WorkbenchIssueForm
-              key={createEvent?.id ?? "new"}
-              sourceId={createEvent?.sourceId ?? sourceId}
-              event={createEvent}
-              busy={mutationBusy}
-              onCancel={() => {
-                setCreating(false);
-                setCreateEvent(null);
-              }}
-              onSubmit={createIssue}
-            />
-          )}
-          {!creating && detailLoading && (!detail || detail.id !== issueId) && (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-xl border border-border bg-surface-2 p-5 text-sm text-gray-500"
-            >
-              <Loader2 size={15} className="animate-spin" />
-              {t("loading")}
-            </div>
-          )}
-          {!creating && detailError && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/20 p-4 text-sm text-red-300"
-            >
-              {detailError}
-            </p>
-          )}
-          {!creating && detail && detail.id === issueId && (
-            <WorkbenchIssueDetailPanel
-              key={detail.id}
-              issue={detail}
-              busy={mutationBusy}
-              onClose={() => updateParams({ issue: null })}
-              onSave={saveIssue}
-              onInspect={inspectEvent}
-            />
-          )}
-          <ReviewPanel
-            review={review ?? null}
-            busy={reviewBusy}
-            canReview={Boolean(sourceId)}
-            onReview={runReview}
-            onInspect={inspectEvent}
-          />
-        </aside>
+        {(showIssues || showReview) && (
+          <aside className="min-w-0 space-y-4" id="workbench-issues">
+            {showIssues && (
+              <WorkbenchIssueList
+                issues={data.issues}
+                selectedId={issueId}
+                canCreate={Boolean(sourceId)}
+                onSelect={(id) => {
+                  setCreating(false);
+                  updateParams({ issue: id });
+                }}
+                onCreate={() => {
+                  setCreateEvent(null);
+                  setCreating(true);
+                }}
+              />
+            )}
+            {creating && sourceId && (
+              <WorkbenchIssueForm
+                key={createEvent?.id ?? "new"}
+                sourceId={createEvent?.sourceId ?? sourceId}
+                event={createEvent}
+                busy={mutationBusy}
+                onCancel={() => {
+                  setCreating(false);
+                  setCreateEvent(null);
+                }}
+                onSubmit={createIssue}
+              />
+            )}
+            {!creating && detailLoading && (!detail || detail.id !== issueId) && (
+              <div
+                role="status"
+                className="flex items-center gap-2 rounded-xl border border-border bg-surface-2 p-5 text-sm text-gray-500"
+              >
+                <Loader2 size={15} className="animate-spin" />
+                {t("loading")}
+              </div>
+            )}
+            {!creating && detailError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-500/20 p-4 text-sm text-red-300"
+              >
+                {detailError}
+              </p>
+            )}
+            {!creating && detail && detail.id === issueId && (
+              <WorkbenchIssueDetailPanel
+                key={detail.id}
+                issue={detail}
+                busy={mutationBusy}
+                onClose={() => updateParams({ issue: null })}
+                onSave={saveIssue}
+                onInspect={inspectEvent}
+              />
+            )}
+            {showReview && (
+              <ReviewPanel
+                review={review ?? null}
+                busy={reviewBusy}
+                canReview={Boolean(sourceId)}
+                onReview={runReview}
+                onInspect={inspectEvent}
+              />
+            )}
+          </aside>
+        )}
       </div>
     </div>
+  );
+}
+
+/** Browse the retained OpenMaus threads without mounting the native Sessions page. */
+function WorkbenchSessionList({ data }: { data: WorkbenchOverview }) {
+  const { t } = useTranslation("workbench");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<WorkbenchRunStatus | "all">("all");
+  const [limit, setLimit] = useState(40);
+  const bots = new Map(data.bots.map((bot) => [bot.botId, bot.name]));
+  const threads = data.threads ?? [];
+  const visible = threads
+    .filter(
+      (thread) =>
+        (status === "all" || thread.status === status) &&
+        [
+          thread.title,
+          thread.threadId,
+          thread.provider,
+          bots.get(thread.botId),
+          thread.metadata?.cwd,
+        ].some(
+          (value) =>
+            typeof value === "string" && value.toLowerCase().includes(query.trim().toLowerCase())
+        )
+    )
+    .sort((a, b) =>
+      String(b.lastEventAt ?? b.statusAt ?? "").localeCompare(
+        String(a.lastEventAt ?? a.statusAt ?? "")
+      )
+    );
+  return (
+    <section className="rounded-xl border border-border bg-surface-2 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 p-4 border-b border-border">
+        <input
+          className="input flex-1 min-w-40"
+          type="search"
+          value={query}
+          aria-label={t("sessions:searchPlaceholder")}
+          placeholder={t("sessions:searchPlaceholder")}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setLimit(40);
+          }}
+        />
+        <select
+          className="input text-sm"
+          aria-label={t("sessions:tableStatus")}
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value as WorkbenchRunStatus | "all");
+            setLimit(40);
+          }}
+        >
+          <option value="all">{t("sessions:filterAll")}</option>
+          {Object.keys(statusColors).map((value) => (
+            <option key={value} value={value}>
+              {t(`run.${value}`)}
+            </option>
+          ))}
+        </select>
+        <span className="text-sm text-gray-400 tabular-nums">
+          {visible.length} / {threads.length}
+        </span>
+      </div>
+      {threads.length >= 500 && (
+        <p className="px-4 py-2 text-xs text-amber-300">{t("sessionLimit")}</p>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs text-gray-500 bg-surface-1">
+            <tr>
+              <th className="px-4 py-3 font-medium">{t("sessions:tableSession")}</th>
+              <th className="px-4 py-3 font-medium">{t("monitor.title")}</th>
+              <th className="px-4 py-3 font-medium">{t("sessions:tableStatus")}</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">
+                {t("sessions:tableLastActive")}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {visible.slice(0, limit).map((thread) => {
+              const target = new URLSearchParams({
+                sourceId: thread.sourceId,
+                thread: thread.threadId,
+              });
+              if (thread.botId) target.set("bot", thread.botId);
+              return (
+                <tr key={`${thread.sourceId}:${thread.threadId}`} className="hover:bg-surface-3">
+                  <td className="px-4 py-3 min-w-[220px]">
+                    <Link
+                      className="font-medium text-gray-100 hover:text-accent"
+                      to={`/workbench?${target}`}
+                    >
+                      {thread.title || thread.threadId}
+                    </Link>
+                    {thread.currentTool && (
+                      <p className="text-xs font-mono text-indigo-300 truncate max-w-md mt-1">
+                        {thread.currentTool}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-gray-300">
+                    {bots.get(thread.botId) || thread.provider || t("unknown")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <RunBadge status={thread.status} />
+                  </td>
+                  <td className="px-4 py-3 text-xs whitespace-nowrap text-gray-400">
+                    {workbenchDate(thread.lastEventAt ?? thread.statusAt)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {visible.length === 0 && (
+        <p className="p-8 text-sm text-gray-400 text-center">{t("sessions:noSessions")}</p>
+      )}
+      {visible.length > limit && (
+        <button
+          className="btn-ghost w-full justify-center border-t border-border py-3"
+          onClick={() => setLimit(limit + 40)}
+        >
+          {t("common:showMore", { count: visible.length - limit })}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -789,10 +965,12 @@ function SourceConnection({
   source,
   sources,
   onChange,
+  expanded = false,
 }: {
   source: WorkbenchSource;
   sources: WorkbenchSource[];
   onChange: (id: string) => void;
+  expanded?: boolean;
 }) {
   const { t } = useTranslation("workbench");
   const gaps = source.metadata?.gaps ?? [];
@@ -834,7 +1012,7 @@ function SourceConnection({
           </span>
         </div>
       </div>
-      <details className="mt-3 border-t border-border/60 pt-3">
+      <details open={expanded || undefined} className="mt-3 border-t border-border/60 pt-3">
         <summary className="cursor-pointer text-xs text-gray-500">{t("sources.details")}</summary>
         <div className="mt-3 space-y-2 text-sm leading-6 text-gray-400">
           {source.baseUrl && <p className="break-all font-mono text-xs">{source.baseUrl}</p>}
@@ -916,6 +1094,11 @@ function ReviewPanel({
       </div>
       {status === "unconfigured" && (
         <p className="mt-3 text-sm leading-6 text-gray-400">{t("review.unconfiguredHint")}</p>
+      )}
+      {review?.model && (
+        <p className="mt-3 text-xs text-gray-400">
+          {t("common:cost.model")} · <span className="font-mono break-all">{review.model}</span>
+        </p>
       )}
       {review?.error && (
         <p

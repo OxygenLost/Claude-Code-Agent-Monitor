@@ -30,7 +30,9 @@ WORKBENCH_REVIEW_INTERVAL_MS=300000
 
 Then run `npm run start:workbench`. This entry redirects `/` to `/workbench`, observes OpenMaus through GET/SSE and optional retained logs, and writes its own database. It does not install native agent hooks, publish itself as a hook target, import unrelated CLI homes or start provider configuration watchers. The original `npm start` entry retains its existing behavior and can also use the workbench when `OPENMAUS_URL` is configured.
 
-Open `/kanban` to group the connected OpenMaus agents or sessions by their reported execution state. Selecting a card opens its workbench timeline; no native hook setup is required. Without a configured OpenMaus source, the native Kanban board and its onboarding remain available.
+Open `/kanban` to group the connected OpenMaus agents or sessions by their reported execution state. Selecting a card opens its workbench timeline; no native hook setup is required. In the standard dashboard without a configured OpenMaus source, the native Kanban board and its onboarding remain available.
+
+The dedicated deployment always uses the OpenMaus navigation, even when a source is disconnected or unconfigured. `/sessions` searches and filters retained source threads, `/activity` focuses the execution timeline, `/issues` focuses the issue ledger and reviews, and `/settings` shows source coverage and analysis-model status. These views share the workbench API and five-second refresh cycle. Connection/model configuration stays on the server; the settings view is not a native hook installer. Native-only links such as `/analytics`, `/workflows`, `/cc-config` and `/run` return to the workbench in this deployment. The normal dashboard entry retains its native pages.
 
 `OPENMAUS_TOKEN` supplies source authentication when required. `WORKBENCH_ANALYSIS_API_KEY` supplies model authentication when required; a local gateway may accept an empty key. Keep either value out of git. Existing `DASHBOARD_TOKEN`, `DASHBOARD_TOKEN_FILE` and `DASHBOARD_ALLOWED_HOSTS` apply to this instance too. The loopback bind remains the default.
 

@@ -77,7 +77,9 @@ Issues have their own lifecycle, hypotheses, next action, first-seen time, and l
 
 The page uses the authenticated `api.workbench` client under `/api/workbench`; it deliberately does not inherit native Claude/Codex provider filters. `lib/workbench.ts` defines the source, event, issue and review contracts. `WorkbenchTimeline.tsx` and `WorkbenchIssues.tsx` own the focused evidence and issue interactions.
 
-`/kanban` selects the external board when a Workbench source is configured, groups its agents and sessions by observed execution state, refreshes every five seconds, and links cards to their source/thread timeline. Native Kanban and first-run onboarding are used only when no external source is configured. Connection errors remain visible rather than triggering native setup.
+`/kanban` selects the external board in the dedicated deployment or when a Workbench source is configured, groups its agents and sessions by observed execution state, refreshes every five seconds, and links cards to their source/thread timeline. Native Kanban and first-run onboarding are used only in the standard dashboard without an external source. Connection errors remain visible rather than triggering native setup.
+
+The dedicated server entry adds a `ccam-mode=workbench` HTML meta marker so the client mounts an OpenMaus-only route tree. Its sidebar and command palette share `WORKBENCH_NAV`. The focused sessions, activity, issues and connection/analysis pages reuse the workbench state and API, not native hook endpoints. Native setup, provider filters, native session searches, update notices and the native WebSocket status widget are not mounted or offered in this mode; the original dashboard shell is unchanged.
 
 ### Run Agent and Agent Config
 
